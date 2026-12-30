@@ -24,6 +24,7 @@ import {
   DBAZAR_LOGO_FULL_SVG,
   DBAZAR_LOGO_MARK_SVG,
   getDbazarLogoSvg,
+  getGoogleIconSvg,
 } from "../../../packages/ui-tokens/src/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -133,14 +134,14 @@ function buildPage(urlObj) {
 <body>
   <div class="preview-switcher">
     <div class="preview-brand">${getDbazarLogoSvg(26)} <span>DBazar</span></div>
-    <a href="/?app=web&role=MANUFACTURER" class="${activeKey.startsWith("web:MANUFACTURER") ? "active" : ""}">1. Ishlab chiqaruvchi</a>
-    <a href="/?app=web&role=INTERMEDIARY" class="${activeKey.startsWith("web:INTERMEDIARY") ? "active" : ""}">2. Distribyutor</a>
-    <a href="/?app=web&role=CUSTOMER" class="${activeKey === "web:CUSTOMER:0:0" ? "active" : ""}">3. Xaridor Portali</a>
-    <a href="/?app=web&role=CUSTOMER&drawer=1" class="${activeKey === "web:CUSTOMER:1:0" ? "active" : ""}">3b. Soliq & Partiya Drawer</a>
-    <a href="/?app=pos" class="${activeKey === "pos:MANUFACTURER:0:0" ? "active" : ""}">4. POS Kassa (Onlayn)</a>
-    <a href="/?app=pos&offline=1" class="${activeKey === "pos:MANUFACTURER:0:1" ? "active" : ""}">4b. POS Kassa (Oflayn)</a>
-    <a href="/?app=mobile&role=BUYER" class="${activeKey.startsWith("mobile:BUYER") ? "active" : ""}">5. Mobil (Xaridor)</a>
-    <a href="/?app=mobile&role=DRIVER" class="${activeKey.startsWith("mobile:DRIVER") ? "active" : ""}">6. Mobil (Haydovchi POD)</a>
+    <a href="/?app=web&role=MANUFACTURER" class="${activeKey.startsWith("web:MANUFACTURER") ? "active" : ""} ui-inline-icon">${getGoogleIconSvg("factory", 16)}<span>1. Ishlab chiqaruvchi</span></a>
+    <a href="/?app=web&role=INTERMEDIARY" class="${activeKey.startsWith("web:INTERMEDIARY") ? "active" : ""} ui-inline-icon">${getGoogleIconSvg("local_shipping", 16)}<span>2. Distribyutor</span></a>
+    <a href="/?app=web&role=CUSTOMER" class="${activeKey === "web:CUSTOMER:0:0" ? "active" : ""} ui-inline-icon">${getGoogleIconSvg("storefront", 16)}<span>3. Xaridor Portali</span></a>
+    <a href="/?app=web&role=CUSTOMER&drawer=1" class="${activeKey === "web:CUSTOMER:1:0" ? "active" : ""} ui-inline-icon">${getGoogleIconSvg("description", 16)}<span>3b. Soliq & Partiya Drawer</span></a>
+    <a href="/?app=pos" class="${activeKey === "pos:MANUFACTURER:0:0" ? "active" : ""} ui-inline-icon">${getGoogleIconSvg("point_of_sale", 16)}<span>4. POS Kassa (Onlayn)</span></a>
+    <a href="/?app=pos&offline=1" class="${activeKey === "pos:MANUFACTURER:0:1" ? "active" : ""} ui-inline-icon">${getGoogleIconSvg("wifi_off", 16)}<span>4b. POS Kassa (Oflayn)</span></a>
+    <a href="/?app=mobile&role=BUYER" class="${activeKey.startsWith("mobile:BUYER") ? "active" : ""} ui-inline-icon">${getGoogleIconSvg("smartphone", 16)}<span>5. Mobil (Xaridor)</span></a>
+    <a href="/?app=mobile&role=DRIVER" class="${activeKey.startsWith("mobile:DRIVER") ? "active" : ""} ui-inline-icon">${getGoogleIconSvg("local_shipping", 16)}<span>6. Mobil (Haydovchi POD)</span></a>
     <div class="preview-api-links">
       <a href="http://127.0.0.1:${backendPort}/api/v1/openapi.json" target="_blank">OpenAPI 3.1</a>
       <a href="http://127.0.0.1:${backendPort}/healthz/" target="_blank">Healthz</a>

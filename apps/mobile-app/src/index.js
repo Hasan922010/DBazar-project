@@ -16,6 +16,7 @@ import {
   assertZeroJargonInText,
   designTokens,
   getDbazarLogoSvg,
+  getGoogleIconSvg,
   uzDictionary,
 } from "../../../packages/ui-tokens/src/index.js";
 import {
@@ -223,29 +224,29 @@ export const MOBILE_CATALOG_PRODUCTS = [
   },
 ];
 
-const LUCIDE_CHEVRON_RIGHT_SVG = `<svg class="rn-chevron" data-lucide="ChevronRight" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
+const LUCIDE_CHEVRON_RIGHT_SVG = getGoogleIconSvg("chevron_right", 18, "#94A3B8");
 
 const LUCIDE_ICONS = {
-  ShieldCheck: `<svg data-lucide="ShieldCheck" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`,
-  Building2: `<svg data-lucide="Building2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>`,
-  Wallet: `<svg data-lucide="Wallet" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`,
-  Package: `<svg data-lucide="Package" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg>`,
-  KeyRound: `<svg data-lucide="KeyRound" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>`,
-  QrCode: `<svg data-lucide="QrCode" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>`,
-  MonitorSmartphone: `<svg data-lucide="MonitorSmartphone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8"/><path d="M10 19v-3.96 3.15"/><path d="M7 19h5"/><rect width="6" height="10" x="16" y="12" rx="2"/></svg>`,
-  Share2: `<svg data-lucide="Share2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>`,
-  MapPin: `<svg data-lucide="MapPin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>`,
-  Lock: `<svg data-lucide="Lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
-  HelpCircle: `<svg data-lucide="HelpCircle" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>`,
-  LogOut: `<svg data-lucide="LogOut" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>`,
-  ShoppingBag: `<svg data-lucide="ShoppingBag" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
-  ShoppingCart: `<svg data-lucide="ShoppingCart" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>`,
-  PackageTab: `<svg data-lucide="Package" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg>`,
-  User: `<svg data-lucide="User" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
-  Sparkles: `<svg data-lucide="Sparkles" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FEF08A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>`,
-  Pencil: `<svg data-lucide="Pencil" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg>`,
-  Phone: `<svg data-lucide="Phone" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
-  ArrowLeft: `<svg data-lucide="ArrowLeft" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`,
+  ShieldCheck: getGoogleIconSvg("verified", 14, "#16A34A"),
+  Building2: getGoogleIconSvg("business", 18, "#2563EB"),
+  Wallet: getGoogleIconSvg("account_balance_wallet", 18, "#16A34A"),
+  Package: getGoogleIconSvg("local_shipping", 18, "#D97706"),
+  KeyRound: getGoogleIconSvg("pin", 18, "#D97706"),
+  QrCode: getGoogleIconSvg("qr_code_2", 18, "#16A34A"),
+  MonitorSmartphone: getGoogleIconSvg("point_of_sale", 18, "#4F46E5"),
+  Share2: getGoogleIconSvg("share", 18, "#0D9488"),
+  MapPin: getGoogleIconSvg("location_on", 18, "#0284C7"),
+  Lock: getGoogleIconSvg("lock", 18, "#7C3AED"),
+  HelpCircle: getGoogleIconSvg("support_agent", 18, "#475569"),
+  LogOut: getGoogleIconSvg("logout", 18, "#DC2626"),
+  ShoppingBag: getGoogleIconSvg("storefront", 20, "currentColor"),
+  ShoppingCart: getGoogleIconSvg("shopping_cart", 20, "currentColor"),
+  PackageTab: getGoogleIconSvg("local_shipping", 20, "currentColor"),
+  User: getGoogleIconSvg("person", 20, "currentColor"),
+  Sparkles: getGoogleIconSvg("auto_awesome", 14, "#FEF08A"),
+  Pencil: getGoogleIconSvg("edit", 13, "currentColor"),
+  Phone: getGoogleIconSvg("call", 13, "currentColor"),
+  ArrowLeft: getGoogleIconSvg("arrow_back", 16, "currentColor"),
 };
 
 export class MobileAppController {
@@ -860,7 +861,7 @@ export function renderMobileScreenHtml(app) {
     bodyHtml = `
       <section class="driver-screen" aria-label="Yetkazib berish">
         <div class="mobile-status-bar">
-          <span class="status-badge yellow"><i class="dot yellow"></i> Jonli GPS yoqilgan</span>
+          <span class="status-badge yellow ui-inline-icon">${getGoogleIconSvg("my_location", 14, "#D97706")}<span>Jonli GPS yoqilgan</span></span>
           <span class="tabular-nums">41.3111° N, 69.2406° E</span>
         </div>
         <div class="driver-map-card">
@@ -873,11 +874,11 @@ export function renderMobileScreenHtml(app) {
           <h2>${escapeHtml(app.activeDelivery.customerName)}</h2>
           <p>${escapeHtml(app.activeDelivery.address)}</p>
           <div class="driver-quick-actions">
-            <button type="button" class="btn-secondary" style="min-height:${designTokens.spacing.minTouchTargetMobilePx}px">
-              ${escapeHtml(uzDictionary.logistics.openInMap)}
+            <button type="button" class="btn-secondary ui-inline-icon" style="min-height:${designTokens.spacing.minTouchTargetMobilePx}px">
+              ${getGoogleIconSvg("map", 16)}<span>${escapeHtml(uzDictionary.logistics.openInMap)}</span>
             </button>
-            <a href="tel:${escapeHtml(app.activeDelivery.customerPhone)}" class="btn-secondary btn-call" style="min-height:${designTokens.spacing.minTouchTargetMobilePx}px">
-              ${escapeHtml(uzDictionary.logistics.callCustomer)} (${escapeHtml(app.activeDelivery.customerPhone)})
+            <a href="tel:${escapeHtml(app.activeDelivery.customerPhone)}" class="btn-secondary btn-call ui-inline-icon" style="min-height:${designTokens.spacing.minTouchTargetMobilePx}px">
+              ${getGoogleIconSvg("call", 16)}<span>${escapeHtml(uzDictionary.logistics.callCustomer)} (${escapeHtml(app.activeDelivery.customerPhone)})</span>
             </a>
           </div>
         </div>
@@ -886,8 +887,8 @@ export function renderMobileScreenHtml(app) {
           <input id="mobile-otp-input" type="text" maxlength="6" value="482910" class="tabular-nums" />
         </div>
         <div class="thumb-zone-bar" data-thumb-zone="true">
-          <button type="button" class="btn-primary-cta driver-main-cta" data-primary-cta="true" data-action="driver-step" style="min-height:${designTokens.spacing.minTouchTargetPosPx}px">
-            ${escapeHtml(app.getDriverPrimaryButtonLabel())}
+          <button type="button" class="btn-primary-cta driver-main-cta ui-inline-icon" data-primary-cta="true" data-action="driver-step" style="min-height:${designTokens.spacing.minTouchTargetPosPx}px">
+            ${getGoogleIconSvg("local_shipping", 20)}<span>${escapeHtml(app.getDriverPrimaryButtonLabel())}</span>
           </button>
         </div>
       </section>
@@ -1056,7 +1057,7 @@ export function renderMobileScreenHtml(app) {
       <!-- SUB-SCREEN 1: KORXONA VA DO'KON TANLASH -->
       <div data-profile-subview="store-switcher" class="rn-profile-subview ${activeSec === "store-switcher" ? "active" : ""}">
         <div class="rn-card bg-white rounded-2xl border border-slate-100 rn-subview-card">
-          <button type="button" class="btn-secondary rn-back-btn" data-action="mobile-profile-back" style="min-height:44px">← Profilga qaytish</button>
+          <button type="button" class="btn-secondary rn-back-btn ui-inline-icon" data-action="mobile-profile-back" style="min-height:44px">${LUCIDE_ICONS.ArrowLeft}<span>Profilga qaytish</span></button>
           <h3>Korxona va savdo nuqtasini tanlash</h3>
           <p class="rn-subview-desc">Faol savdo nuqtasi: <strong id="subview-store-active">${escapeHtml(p.storeName)}</strong> (${escapeHtml(p.legalName)} · STIR: ${escapeHtml(p.stirInn)})</p>
           <div class="rn-subview-list">
@@ -1076,7 +1077,7 @@ export function renderMobileScreenHtml(app) {
       <!-- SUB-SCREEN 2: NASIYA LIMITI VA ULGURJI CHEGIRMA -->
       <div data-profile-subview="nasiya-credit" class="rn-profile-subview ${activeSec === "nasiya-credit" ? "active" : ""}">
         <div class="rn-card bg-white rounded-2xl border border-slate-100 rn-subview-card">
-          <button type="button" class="btn-secondary rn-back-btn" data-action="mobile-profile-back" style="min-height:44px">← Profilga qaytish</button>
+          <button type="button" class="btn-secondary rn-back-btn ui-inline-icon" data-action="mobile-profile-back" style="min-height:44px">${LUCIDE_ICONS.ArrowLeft}<span>Profilga qaytish</span></button>
           <h3>${escapeHtml(uzDictionary.billing.creditLimit)}</h3>
           <div class="rn-subview-stat tabular-nums" id="subview-credit-value">${escapeHtml(formatTiyinUzs(p.creditLimitTiyin))}</div>
           <p class="rn-subview-desc">Kassa aylanmasi va qoldiqni ulashish hisobiga sizga <strong>${discountPercent}% ulgurji chegirma</strong> va foizsiz nasiya taqdim etilgan.</p>
@@ -1087,7 +1088,7 @@ export function renderMobileScreenHtml(app) {
       <!-- SUB-SCREEN 3: ASOSIY HAMYON VA TO'LOVLAR -->
       <div data-profile-subview="wallet" class="rn-profile-subview ${activeSec === "wallet" ? "active" : ""}">
         <div class="rn-card bg-white rounded-2xl border border-slate-100 rn-subview-card">
-          <button type="button" class="btn-secondary rn-back-btn" data-action="mobile-profile-back" style="min-height:44px">← Profilga qaytish</button>
+          <button type="button" class="btn-secondary rn-back-btn ui-inline-icon" data-action="mobile-profile-back" style="min-height:44px">${LUCIDE_ICONS.ArrowLeft}<span>Profilga qaytish</span></button>
           <h3>Asosiy hamyon va to'lovlar</h3>
           <div class="rn-subview-stat tabular-nums" id="subview-wallet-value">${escapeHtml(formatTiyinUzs(p.walletBalanceTiyin))}</div>
           <p class="rn-subview-desc">Xavfsiz to'lovda vaqtincha band: <strong class="tabular-nums">${escapeHtml(formatTiyinUzs(p.activeSafePaymentTiyin))}</strong> (yuk yetkazilgach ta'minotchiga o'tadi).</p>
@@ -1098,7 +1099,7 @@ export function renderMobileScreenHtml(app) {
       <!-- SUB-SCREEN 4: HAYDOVCHIGA AYTILADIGAN 6 XONALI KOD -->
       <div data-profile-subview="pod-otp" class="rn-profile-subview ${activeSec === "pod-otp" ? "active" : ""}">
         <div class="rn-card bg-white rounded-2xl border border-slate-100 rn-subview-card">
-          <button type="button" class="btn-secondary rn-back-btn" data-action="mobile-profile-back" style="min-height:44px">← Profilga qaytish</button>
+          <button type="button" class="btn-secondary rn-back-btn ui-inline-icon" data-action="mobile-profile-back" style="min-height:44px">${LUCIDE_ICONS.ArrowLeft}<span>Profilga qaytish</span></button>
           <h3>Haydovchiga aytiladigan tasdiqlash kodi</h3>
           <div class="rn-subview-stat tabular-nums" id="subview-otp-value">${escapeHtml(latestOtp)}</div>
           <p class="rn-subview-desc">Ushbu 6 xonali maxfiy kodni faqat yuk do'koningiz eshigiga yetib kelganda haydovchiga ayting.</p>
@@ -1109,7 +1110,7 @@ export function renderMobileScreenHtml(app) {
       <!-- SUB-SCREEN 5: 1 TUGMADA KIRIM (QR) -->
       <div data-profile-subview="one-click-qr" class="rn-profile-subview ${activeSec === "one-click-qr" ? "active" : ""}">
         <div class="rn-card bg-white rounded-2xl border border-slate-100 rn-subview-card">
-          <button type="button" class="btn-secondary rn-back-btn" data-action="mobile-profile-back" style="min-height:44px">← Profilga qaytish</button>
+          <button type="button" class="btn-secondary rn-back-btn ui-inline-icon" data-action="mobile-profile-back" style="min-height:44px">${LUCIDE_ICONS.ArrowLeft}<span>Profilga qaytish</span></button>
           <h3>${escapeHtml(uzDictionary.inventory.oneClickInbound)}</h3>
           <div class="rn-subview-stat tabular-nums" id="subview-qr-value">${escapeHtml(isInbounded ? "Kirim qilindi ✓" : latestQr)}</div>
           <p class="rn-subview-desc">Yuk xatidagi QR-kodni tasdiqlash orqali barcha tovarlar va 17 xonali soliq kodlari kassangizga avtomatik tushadi.</p>
@@ -1120,7 +1121,7 @@ export function renderMobileScreenHtml(app) {
       <!-- SUB-SCREEN 6: BOG'LANGAN KASSA APPARATLARI -->
       <div data-profile-subview="pos-devices" class="rn-profile-subview ${activeSec === "pos-devices" ? "active" : ""}">
         <div class="rn-card bg-white rounded-2xl border border-slate-100 rn-subview-card">
-          <button type="button" class="btn-secondary rn-back-btn" data-action="mobile-profile-back" style="min-height:44px">← Profilga qaytish</button>
+          <button type="button" class="btn-secondary rn-back-btn ui-inline-icon" data-action="mobile-profile-back" style="min-height:44px">${LUCIDE_ICONS.ArrowLeft}<span>Profilga qaytish</span></button>
           <h3>Bog'langan kassa apparatlari</h3>
           <div class="rn-subview-stat tabular-nums" id="subview-pos-value">${p.posStoresCount} ta faol kassa</div>
           <div class="rn-subview-list">
@@ -1134,7 +1135,7 @@ export function renderMobileScreenHtml(app) {
       <!-- SUB-SCREEN 7: TA'MINOTCHILARGA QOLDIQNI KO'RSATISH -->
       <div data-profile-subview="telemetry-share" class="rn-profile-subview ${activeSec === "telemetry-share" ? "active" : ""}">
         <div class="rn-card bg-white rounded-2xl border border-slate-100 rn-subview-card">
-          <button type="button" class="btn-secondary rn-back-btn" data-action="mobile-profile-back" style="min-height:44px">← Profilga qaytish</button>
+          <button type="button" class="btn-secondary rn-back-btn ui-inline-icon" data-action="mobile-profile-back" style="min-height:44px">${LUCIDE_ICONS.ArrowLeft}<span>Profilga qaytish</span></button>
           <h3>Ta'minotchilarga qoldiqni ko'rsatish</h3>
           <div class="rn-subview-stat tabular-nums" id="subview-telemetry-value">${p.telemetrySharingEnabled ? `Yoqilgan (${p.telemetryPermissionsCount} ta)` : "O'chirilgan"}</div>
           <p class="rn-subview-desc">Faqat siz ruxsat bergan ta'minotchilar o'z tovarlari qoldig'ini ko'radi va buning evaziga sizga <strong>5% ulgurji chegirma</strong> hamda <strong>5 000 000 so'm nasiya</strong> beradi.</p>
@@ -1145,7 +1146,7 @@ export function renderMobileScreenHtml(app) {
       <!-- SUB-SCREEN 8: YETKAZIB BERISH MANZILI -->
       <div data-profile-subview="address" class="rn-profile-subview ${activeSec === "address" ? "active" : ""}">
         <div class="rn-card bg-white rounded-2xl border border-slate-100 rn-subview-card">
-          <button type="button" class="btn-secondary rn-back-btn" data-action="mobile-profile-back" style="min-height:44px">← Profilga qaytish</button>
+          <button type="button" class="btn-secondary rn-back-btn ui-inline-icon" data-action="mobile-profile-back" style="min-height:44px">${LUCIDE_ICONS.ArrowLeft}<span>Profilga qaytish</span></button>
           <h3>Yetkazib berish manzili</h3>
           <div class="rn-subview-stat" id="subview-address-value">${escapeHtml(p.deliveryAddress)}</div>
           <p class="rn-subview-desc">Hudud: <strong>${escapeHtml(p.region)}</strong>. Haydovchilar GPS orqali aynan shu manzilga yuk yetkazadi.</p>
@@ -1156,7 +1157,7 @@ export function renderMobileScreenHtml(app) {
       <!-- SUB-SCREEN 9: IKKI BOSQICHLI HIMOYA VA PIN -->
       <div data-profile-subview="security-2fa" class="rn-profile-subview ${activeSec === "security-2fa" ? "active" : ""}">
         <div class="rn-card bg-white rounded-2xl border border-slate-100 rn-subview-card">
-          <button type="button" class="btn-secondary rn-back-btn" data-action="mobile-profile-back" style="min-height:44px">← Profilga qaytish</button>
+          <button type="button" class="btn-secondary rn-back-btn ui-inline-icon" data-action="mobile-profile-back" style="min-height:44px">${LUCIDE_ICONS.ArrowLeft}<span>Profilga qaytish</span></button>
           <h3>Ikki bosqichli himoya va PIN</h3>
           <div class="rn-subview-stat" id="subview-2fa-value">${p.is2faEnabled ? "Yoqilgan" : "O'chirilgan"}</div>
           <p class="rn-subview-desc">To'lov va nasiya amallarini tasdiqlash uchun SMS-kod (<span class="tabular-nums">${escapeHtml(p.phone)}</span>) va 4 xonali PIN-kod himoyasi.</p>
@@ -1167,7 +1168,7 @@ export function renderMobileScreenHtml(app) {
       <!-- SUB-SCREEN 10: QO'LLAB-QUVVATLASH XIZMATI -->
       <div data-profile-subview="support" class="rn-profile-subview ${activeSec === "support" ? "active" : ""}">
         <div class="rn-card bg-white rounded-2xl border border-slate-100 rn-subview-card">
-          <button type="button" class="btn-secondary rn-back-btn" data-action="mobile-profile-back" style="min-height:44px">← Profilga qaytish</button>
+          <button type="button" class="btn-secondary rn-back-btn ui-inline-icon" data-action="mobile-profile-back" style="min-height:44px">${LUCIDE_ICONS.ArrowLeft}<span>Profilga qaytish</span></button>
           <h3>24/7 Qo'llab-quvvatlash xizmati</h3>
           <div class="rn-subview-stat tabular-nums">+998 71 200-00-00</div>
           <p class="rn-subview-desc">Kassa, soliq fiskal QR yoki yetkazib berish bo'yicha savollaringizga 24/7 javob beramiz.</p>

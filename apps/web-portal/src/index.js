@@ -11,6 +11,7 @@ import {
   assertZeroJargonInText,
   designTokens,
   getDbazarLogoSvg,
+  getGoogleIconSvg,
   resolveThemeAttribute,
   uzDictionary,
 } from "../../../packages/ui-tokens/src/index.js";
@@ -25,6 +26,18 @@ const SIDEBAR_MENUS = {
   MANUFACTURER: ["Asosiy ko'rsatkichlar", "Tovarlar", "Narx pog'onalari", "Dilerlar", "Sozlamalar"],
   INTERMEDIARY: ["Do'konlardagi qoldiq va sotuv", "Kelgan buyurtmalar", "Ombor", "Nasiya daftari", "Sozlamalar"],
   CUSTOMER: ["Tovarlar", "Narxlarni solishtirish", "Savat", "Buyurtmalarim", "Nasiya daftari"],
+};
+
+const SIDEBAR_ICONS = {
+  MANUFACTURER: ["dashboard", "inventory_2", "sell", "storefront", "settings"],
+  INTERMEDIARY: ["analytics", "receipt_long", "warehouse", "menu_book", "settings"],
+  CUSTOMER: ["shopping_bag", "compare_arrows", "shopping_cart", "local_shipping", "menu_book"],
+};
+
+const ROLE_CTA_ICONS = {
+  MANUFACTURER: "add_circle",
+  INTERMEDIARY: "check_circle",
+  CUSTOMER: "shopping_cart",
 };
 
 export const MANUFACTURER_SECTION_KEYS = [
@@ -337,7 +350,7 @@ export function renderCabinetHtml(store, options = {}) {
       <section class="kpi-grid" aria-label="Asosiy ko'rsatkichlar">
         <article class="kpi-card" data-status="GREEN">
           <div class="kpi-header">
-            <span>${escapeHtml(uzDictionary.inventory.storeStock)}</span>
+            <span class="ui-inline-icon">${getGoogleIconSvg("inventory_2", 18, "#16A34A")}<span>${escapeHtml(uzDictionary.inventory.storeStock)}</span></span>
             <span class="status-badge green"><i class="dot green"></i> Yetarli</span>
           </div>
           <strong class="tabular-nums">${Number(options.vmi.total_store_stock_qty)} dona</strong>
@@ -345,7 +358,7 @@ export function renderCabinetHtml(store, options = {}) {
         </article>
         <article class="kpi-card" data-status="YELLOW">
           <div class="kpi-header">
-            <span>${escapeHtml(uzDictionary.inventory.dailySales)}</span>
+            <span class="ui-inline-icon">${getGoogleIconSvg("trending_up", 18, "#D97706")}<span>${escapeHtml(uzDictionary.inventory.dailySales)}</span></span>
             <span class="status-badge yellow"><i class="dot yellow"></i> Jonli kassa</span>
           </div>
           <strong class="tabular-nums">${Number(options.vmi.total_sold_qty)} dona</strong>
@@ -353,7 +366,7 @@ export function renderCabinetHtml(store, options = {}) {
         </article>
         <article class="kpi-card" data-status="RED">
           <div class="kpi-header">
-            <span>${escapeHtml(uzDictionary.inventory.lowStock)}</span>
+            <span class="ui-inline-icon">${getGoogleIconSvg("warning", 18, "#DC2626")}<span>${escapeHtml(uzDictionary.inventory.lowStock)}</span></span>
             <span class="status-badge red"><i class="dot red"></i> Yetkazish zarur</span>
           </div>
           <strong class="tabular-nums">${Number(options.vmi.low_stock_alert_count)} ta nuqta</strong>
@@ -410,7 +423,7 @@ export function renderCabinetHtml(store, options = {}) {
             ${tierBadge}
           </div>
           <div role="cell" class="cell-actions">
-            <button type="button" class="btn-secondary" data-action="drawer" data-offer-id="${escapeHtml(o.id)}" style="min-height:${designTokens.spacing.minTouchTargetMobilePx}px">${escapeHtml(uzDictionary.catalog.details)}</button>
+            <button type="button" class="btn-secondary ui-inline-icon" data-action="drawer" data-offer-id="${escapeHtml(o.id)}" style="min-height:${designTokens.spacing.minTouchTargetMobilePx}px">${getGoogleIconSvg("info", 16)}<span>${escapeHtml(uzDictionary.catalog.details)}</span></button>
             ${secondActionBtn}
           </div>
         </div>`;
@@ -519,7 +532,7 @@ export function renderCabinetHtml(store, options = {}) {
         <section class="catalog-card" aria-label="Kelgan buyurtmalar">
           <div class="catalog-card-header">
             <div>
-              <h2>Kelgan ulgurji buyurtmalar</h2>
+              <h2 class="ui-inline-icon">${getGoogleIconSvg("receipt_long", 20, "#2563EB")}<span>Kelgan ulgurji buyurtmalar</span></h2>
               <p>1 bosishda tasdiqlang — elektron hisob-faktura va yuk xati avtomatik tayyorlanadi</p>
             </div>
             <span class="status-badge green tabular-nums">Hisobda: ${escapeHtml(formatTiyinUzs(m.sellerPayoutBalanceTiyin))}</span>
@@ -546,8 +559,8 @@ export function renderCabinetHtml(store, options = {}) {
                   <div class="base-price">${escapeHtml(formatTiyinUzs(ord.subtotalAmountTiyin))}</div>
                 </div>
                 <div class="cell-actions">
-                  <button type="button" class="btn-secondary" data-action="mfg-confirm-order" data-suborder-id="${escapeHtml(ord.id)}" style="min-height:48px">
-                    ${ord.status === "CONFIRMED" ? "Tasdiqlangan ✓" : "Tasdiqlash"}
+                  <button type="button" class="btn-secondary ui-inline-icon" data-action="mfg-confirm-order" data-suborder-id="${escapeHtml(ord.id)}" style="min-height:48px">
+                    ${getGoogleIconSvg("check_circle", 16)}<span>${ord.status === "CONFIRMED" ? "Tasdiqlangan ✓" : "Tasdiqlash"}</span>
                   </button>
                 </div>
               </div>`
@@ -559,7 +572,7 @@ export function renderCabinetHtml(store, options = {}) {
         <section class="catalog-card" style="margin-top:24px" aria-label="30 kunlik talab prognozi">
           <div class="catalog-card-header">
             <div>
-              <h2>30 kunlik hududiy talab prognozi</h2>
+              <h2 class="ui-inline-icon">${getGoogleIconSvg("auto_graph", 20, "#2563EB")}<span>30 kunlik hududiy talab prognozi</span></h2>
               <p>Do'kon kassalaridagi haqiqiy sotuv tezligi asosida ishlab chiqarish tavsiyasi</p>
             </div>
           </div>
@@ -591,7 +604,7 @@ export function renderCabinetHtml(store, options = {}) {
         <section class="catalog-card">
           <div class="catalog-card-header">
             <div>
-              <h2>Zavod tovarlari va ombor qoldig'i</h2>
+              <h2 class="ui-inline-icon">${getGoogleIconSvg("warehouse", 20, "#2563EB")}<span>Zavod tovarlari va ombor qoldig'i</span></h2>
               <p>17 xonali soliq kodi va partiya tafsilotlari "Batafsil" oynasida saqlanadi</p>
             </div>
             <span class="status-badge green tabular-nums">Jami omborda: ${m.warehouses.reduce((a, w) => a + w.availableQty, 0)} dona</span>
@@ -607,7 +620,7 @@ export function renderCabinetHtml(store, options = {}) {
         <section class="catalog-card" aria-label="Ulgurji narx pog'onalari">
           <div class="catalog-card-header">
             <div>
-              <h2>Ulgurji narx pog'onalari</h2>
+              <h2 class="ui-inline-icon">${getGoogleIconSvg("sell", 20, "#2563EB")}<span>Ulgurji narx pog'onalari</span></h2>
               <p>Buyurtma hajmiga qarab avtomatik chegirma narxlarini belgilang</p>
             </div>
           </div>
@@ -640,7 +653,7 @@ export function renderCabinetHtml(store, options = {}) {
         <section class="catalog-card" style="margin-top:24px" aria-label="Ochiq ulgurji tenderlar">
           <div class="catalog-card-header">
             <div>
-              <h2>Ochiq ulgurji tenderlar</h2>
+              <h2 class="ui-inline-icon">${getGoogleIconSvg("gavel", 20, "#2563EB")}<span>Ochiq ulgurji tenderlar</span></h2>
               <p>Yirik xaridorlarning yopiq narxli buyurtmalariga o'z taklifingizni yuboring</p>
             </div>
           </div>
@@ -671,12 +684,12 @@ export function renderCabinetHtml(store, options = {}) {
       <div data-portal-section="DEALERS" data-section-active="${activeSec === "DEALERS" ? "true" : "false"}" class="portal-section ${activeSec === "DEALERS" ? "active" : ""}">
         <div class="mfg-balance-grid">
           <article class="kpi-card" data-status="GREEN">
-            <div class="kpi-header"><span>Yechib olishga tayyor tushum</span><span class="status-badge green"><i class="dot green"></i> Hisobda</span></div>
+            <div class="kpi-header"><span class="ui-inline-icon">${getGoogleIconSvg("account_balance_wallet", 18, "#16A34A")}<span>Yechib olishga tayyor tushum</span></span><span class="status-badge green"><i class="dot green"></i> Hisobda</span></div>
             <strong class="tabular-nums">${escapeHtml(formatTiyinUzs(m.sellerPayoutBalanceTiyin))}</strong>
             <small class="kpi-caption">Yuk yetkazilgach avtomatik o'tkazilgan mablag'</small>
           </article>
           <article class="kpi-card" data-status="YELLOW">
-            <div class="kpi-header"><span>Yetkazilguncha band summa</span><span class="status-badge yellow"><i class="dot yellow"></i> Xavfsiz to'lov</span></div>
+            <div class="kpi-header"><span class="ui-inline-icon">${getGoogleIconSvg("verified_user", 18, "#D97706")}<span>Yetkazilguncha band summa</span></span><span class="status-badge yellow"><i class="dot yellow"></i> Xavfsiz to'lov</span></div>
             <strong class="tabular-nums">${escapeHtml(formatTiyinUzs(m.pendingSafePaymentTiyin))}</strong>
             <small class="kpi-caption">Mijoz 6 xonali kodni tasdiqlagach hisobingizga tushadi</small>
           </article>
@@ -685,7 +698,7 @@ export function renderCabinetHtml(store, options = {}) {
         <section class="catalog-card" style="margin-top:20px" aria-label="Hamkor dilerlar va do'konlar">
           <div class="catalog-card-header">
             <div>
-              <h2>Hamkor dilerlar va do'konlar</h2>
+              <h2 class="ui-inline-icon">${getGoogleIconSvg("storefront", 20, "#2563EB")}<span>Hamkor dilerlar va do'konlar</span></h2>
               <p>Qoldiqni ko'rsatishga ruxsat bergan faol savdo nuqtalari</p>
             </div>
           </div>
@@ -718,14 +731,14 @@ export function renderCabinetHtml(store, options = {}) {
         <section class="catalog-card" aria-label="Zavod rekvizitlari va E-Imzo">
           <div class="catalog-card-header">
             <div>
-              <h2>Zavod rekvizitlari va Elektron imzo</h2>
+              <h2 class="ui-inline-icon">${getGoogleIconSvg("verified", 20, "#16A34A")}<span>Zavod rekvizitlari va Elektron imzo</span></h2>
               <p>${escapeHtml(m.factoryName)} · STIR: <span class="tabular-nums">${escapeHtml(m.stirInn)}</span></p>
             </div>
             <span class="status-badge green"><i class="dot green"></i> E-Imzo tasdiqlangan</span>
           </div>
           <div class="clean-table">
             <div class="table-row">
-              <div class="cell-product"><strong>Didox elektron hisob-faktura (Avto-chiqarish)</strong></div>
+              <div class="cell-product ui-inline-icon">${getGoogleIconSvg("description", 18, "#2563EB")}<strong>Didox elektron hisob-faktura (Avto-chiqarish)</strong></div>
               <div>Buyurtma tasdiqlanganda avtomatik yuboriladi</div>
               <div></div>
               <div class="cell-actions"><span class="status-badge green"><i class="dot green"></i> Yoqilgan</span></div>
@@ -736,10 +749,10 @@ export function renderCabinetHtml(store, options = {}) {
         <section class="catalog-card" style="margin-top:24px" aria-label="Zavod omborlari va partiya kirimi">
           <div class="catalog-card-header">
             <div>
-              <h2>Zavod omborlari va Partiya kirim qilish</h2>
+              <h2 class="ui-inline-icon">${getGoogleIconSvg("warehouse", 20, "#2563EB")}<span>Zavod omborlari va Partiya kirim qilish</span></h2>
               <p>Yaroqlilik muddati yaqin partiyalar avtomatik birinchi bo'lib chiqariladi</p>
             </div>
-            <button type="button" class="btn-secondary" data-action="mfg-receive-batch" style="min-height:48px">+ Partiya kirim qilish (+200 dona)</button>
+            <button type="button" class="btn-secondary ui-inline-icon" data-action="mfg-receive-batch" style="min-height:48px">${getGoogleIconSvg("add_circle", 16)}<span>Partiya kirim qilish (+200 dona)</span></button>
           </div>
           <div class="clean-table">
             ${m.warehouses
@@ -767,7 +780,7 @@ export function renderCabinetHtml(store, options = {}) {
         <section class="catalog-card">
           <div class="catalog-card-header">
             <div>
-              <h2>${escapeHtml(uzDictionary.catalog.products)} va ulgurji narxlar</h2>
+              <h2 class="ui-inline-icon">${getGoogleIconSvg("inventory_2", 20, "#2563EB")}<span>${escapeHtml(uzDictionary.catalog.products)} va ulgurji narxlar</span></h2>
               <p>Hajmga qarab narx avtomatik arzonlashadi · Soliq va partiya tafsilotlari "Batafsil" oynasida</p>
             </div>
             <div class="cart-pill tabular-nums" id="portal-cart-summary">
@@ -784,7 +797,7 @@ export function renderCabinetHtml(store, options = {}) {
         <section class="catalog-card" style="margin-top:24px" aria-label="Avto-buyurtma tavsiyalari">
           <div class="catalog-card-header">
             <div>
-              <h2>${escapeHtml(uzDictionary.inventory.lowStock)}</h2>
+              <h2 class="ui-inline-icon">${getGoogleIconSvg("warning", 20, "#DC2626")}<span>${escapeHtml(uzDictionary.inventory.lowStock)}</span></h2>
               <p>Kassa sotuv tezligi asosida tayyorlangan buyurtma loyihasi</p>
             </div>
           </div>
@@ -811,14 +824,17 @@ export function renderCabinetHtml(store, options = {}) {
         }
     `;
 
+  const roleIcons = SIDEBAR_ICONS[store.role] || SIDEBAR_ICONS.CUSTOMER;
+  const ctaIcon = ROLE_CTA_ICONS[store.role] || "shopping_cart";
   const sidebarItemsHtml = menuItems
     .map((label, idx) => {
+      const iconSvg = getGoogleIconSvg(roleIcons[idx] || "dashboard", 18);
       if (isManufacturer) {
         const secKey = MANUFACTURER_SECTION_KEYS[idx];
         const isActive = activeSec === secKey;
-        return `<li class="${isActive ? "active" : ""}" data-portal-nav="${secKey}"><a href="/?app=web&role=MANUFACTURER&section=${secKey}" data-portal-nav="${secKey}">${escapeHtml(label)}</a></li>`;
+        return `<li class="${isActive ? "active" : ""}" data-portal-nav="${secKey}"><a href="/?app=web&role=MANUFACTURER&section=${secKey}" data-portal-nav="${secKey}" class="ui-inline-icon">${iconSvg}<span>${escapeHtml(label)}</span></a></li>`;
       }
-      return `<li class="${idx === 0 ? "active" : ""}" tabindex="0">${escapeHtml(label)}</li>`;
+      return `<li class="${idx === 0 ? "active" : ""} ui-inline-icon" tabindex="0">${iconSvg}<span>${escapeHtml(label)}</span></li>`;
     })
     .join("");
 
@@ -847,12 +863,12 @@ export function renderCabinetHtml(store, options = {}) {
           <div class="topbar-controls">
             <input type="search" class="portal-search" placeholder="Tovar yoki hamkor qidirish..." aria-label="Qidiruv" />
             <div class="theme-toggle" role="radiogroup" aria-label="Mavzu tanlash">
-              <button type="button" data-theme="light" class="${store.theme === "light" ? "active" : ""}">Yorug'</button>
-              <button type="button" data-theme="dark" class="${store.theme === "dark" ? "active" : ""}">Tungi</button>
-              <button type="button" data-theme="system" class="${store.theme === "system" ? "active" : ""}">Avto</button>
+              <button type="button" data-theme="light" class="${store.theme === "light" ? "active" : ""} ui-inline-icon">${getGoogleIconSvg("light_mode", 15)}<span>Yorug'</span></button>
+              <button type="button" data-theme="dark" class="${store.theme === "dark" ? "active" : ""} ui-inline-icon">${getGoogleIconSvg("dark_mode", 15)}<span>Tungi</span></button>
+              <button type="button" data-theme="system" class="${store.theme === "system" ? "active" : ""} ui-inline-icon">${getGoogleIconSvg("contrast", 15)}<span>Avto</span></button>
             </div>
-            <button type="button" class="btn-primary-cta" data-primary-cta="true" ${isManufacturer ? 'data-action="open-mfg-wizard"' : ""} style="min-height:${designTokens.spacing.minTouchTargetMobilePx}px">
-              ${escapeHtml(meta.primaryCta)}
+            <button type="button" class="btn-primary-cta ui-inline-icon" data-primary-cta="true" ${isManufacturer ? 'data-action="open-mfg-wizard"' : ""} style="min-height:${designTokens.spacing.minTouchTargetMobilePx}px">
+              ${getGoogleIconSvg(ctaIcon, 18)}<span>${escapeHtml(meta.primaryCta)}</span>
             </button>
           </div>
         </header>

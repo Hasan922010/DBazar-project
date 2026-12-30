@@ -48,6 +48,9 @@ test("Offline-First POS: 1-Click QR Waybill Auto-Inbound, 500 Offline Airplane M
   const offlineScreen = renderPosScreenHtml(pos, 1_897_500);
   assert.match(offlineScreen, /Internet uzildi — kassa oflayn ishlashda davom etmoqda/);
   assert.match(offlineScreen, /TO'LASH \(F12\)/);
+  assert.match(offlineScreen, /data-google-icon="wifi_off"/);
+  assert.match(offlineScreen, /data-google-icon="qr_code_scanner"/);
+  assert.match(offlineScreen, /data-google-icon="payments"/);
 
   let lastReceipt = null;
   for (let i = 0; i < 500; i++) {

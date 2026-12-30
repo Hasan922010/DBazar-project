@@ -41,6 +41,10 @@ test("Web-Portal Manufacturer 3-step product form, VMI Traffic-Light cards & zer
   assert.match(html, /Kelgan ulgurji buyurtmalar/);
   assert.match(html, /30 kunlik hududiy talab prognozi/);
   assert.match(html, /mfg-product-wizard-drawer/);
+  assert.match(html, /data-google-icon="dashboard"/);
+  assert.match(html, /data-google-icon="inventory_2"/);
+  assert.match(html, /data-google-icon="receipt_long"/);
+  assert.match(html, /data-google-icon="add_circle"/);
   assert.equal(html.includes("Savatda:"), false, "Manufacturer cabinet must not show Buyer cart pill");
   assert.match(html, /tabular-nums/);
 
@@ -134,6 +138,7 @@ test("Preview Server: Rendered Mobile Buyer HTML & inline <script> parse with ze
     // Must parse as valid JavaScript without SyntaxError (prevents template-literal quote bugs)
     assert.doesNotThrow(() => new Function(scriptMatch[1]));
     assert.match(html, /mobile-splash-loader/);
+    assert.match(html, /data-google-icon="factory"/);
     assert.match(scriptMatch[1], /switchMobileTabPanel\("PROFIL", true\)/);
   } finally {
     srv.kill("SIGTERM");

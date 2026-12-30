@@ -54,7 +54,7 @@ test("Mobile App: All Mobile Buyer Profile capabilities (Telegram/Payme/Uzum Rea
     assert.equal(buyerApp.openProfileSection(sectionId), sectionId);
     const secHtml = renderMobileScreenHtml(buyerApp);
     assert.match(secHtml, new RegExp(`data-profile-subview="${sectionId}" class="rn-profile-subview active"`));
-    assert.match(secHtml, /← Profilga qaytish/);
+    assert.match(secHtml, /data-google-icon="arrow_back"[\s\S]*?Profilga qaytish/);
   }
   assert.equal(buyerApp.closeProfileSection(), null);
   for (const tabFile of ["_layout.tsx", "index.tsx", "cart.tsx", "orders.tsx", "profile.tsx"]) {
@@ -152,7 +152,7 @@ test("Mobile App: All Mobile Buyer Profile capabilities (Telegram/Payme/Uzum Rea
   assert.match(buyerHtml, /Faol buyurtmalar/);
   assert.match(buyerHtml, /1 ta yo'lda/);
   assert.match(buyerHtml, /min-height:52px/);
-  assert.match(buyerHtml, /data-lucide="ChevronRight"/);
+  assert.match(buyerHtml, /data-google-icon="chevron_right"/);
   assert.match(buyerHtml, /6 000 000 so'm/);
   assert.match(buyerHtml, /3 ta faol/);
   assert.match(buyerHtml, /482910/);
@@ -168,12 +168,12 @@ test("Mobile App: All Mobile Buyer Profile capabilities (Telegram/Payme/Uzum Rea
   assert.match(buyerHtml, /mobile-splash-loader/);
   assert.match(buyerHtml, /Ilova yuklanmoqda\.\.\./);
   assert.match(buyerHtml, /data-brand-logo="dbazar"/);
-  assert.match(buyerHtml, /data-lucide="ShoppingBag"/);
-  assert.match(buyerHtml, /data-lucide="ShoppingCart"/);
-  assert.match(buyerHtml, /data-lucide="User"/);
-  assert.match(buyerHtml, /data-lucide="Sparkles"/);
-  assert.match(buyerHtml, /data-lucide="Pencil"/);
-  assert.match(buyerHtml, /data-lucide="Phone"/);
+  assert.match(buyerHtml, /data-google-icon="storefront"/);
+  assert.match(buyerHtml, /data-google-icon="shopping_cart"/);
+  assert.match(buyerHtml, /data-google-icon="person"/);
+  assert.match(buyerHtml, /data-google-icon="auto_awesome"/);
+  assert.match(buyerHtml, /data-google-icon="edit"/);
+  assert.match(buyerHtml, /data-google-icon="call"/);
   assert.match(buyerHtml, /uzum-nasiya-card/);
   assert.match(buyerHtml, /DBazar Nasiya/);
   assert.match(buyerHtml, /glass-hero-banner/);

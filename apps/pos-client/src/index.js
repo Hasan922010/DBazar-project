@@ -9,6 +9,7 @@ import {
   assertZeroJargonInText,
   designTokens,
   getDbazarLogoSvg,
+  getGoogleIconSvg,
   uzDictionary,
 } from "../../../packages/ui-tokens/src/index.js";
 import {
@@ -287,8 +288,8 @@ export class OfflinePosDatabase {
 
 export function renderPosScreenHtml(pos, currentTotalTiyin) {
   const statusBanner = pos.isOnline
-    ? `<div class="status-badge green"><span class="dot green"></span> Aloqa bor · Fiskal onlayn</div>`
-    : `<div class="status-badge yellow"><span class="dot yellow"></span> ${escapeHtml(uzDictionary.offline.posOfflineBanner)} · Internet uzildi — kassa oflayn ishlashda davom etmoqda</div>`;
+    ? `<div class="status-badge green ui-inline-icon">${getGoogleIconSvg("wifi", 16, "#16A34A")}<span>Aloqa bor · Fiskal onlayn</span></div>`
+    : `<div class="status-badge yellow ui-inline-icon">${getGoogleIconSvg("wifi_off", 16, "#D97706")}<span>${escapeHtml(uzDictionary.offline.posOfflineBanner)} · Internet uzildi — kassa oflayn ishlashda davom etmoqda</span></div>`;
 
   const html = `
     <div class="pos-split-layout">
@@ -302,11 +303,11 @@ export function renderPosScreenHtml(pos, currentTotalTiyin) {
         </div>
         ${statusBanner}
         <div class="pos-topbar-actions">
-          <button type="button" class="btn-qr-inbound" data-action="pos-qr-inbound" style="min-height:${designTokens.spacing.minTouchTargetPosPx}px">
-            ${escapeHtml(uzDictionary.inventory.oneClickInbound)} (F4)
+          <button type="button" class="btn-qr-inbound ui-inline-icon" data-action="pos-qr-inbound" style="min-height:${designTokens.spacing.minTouchTargetPosPx}px">
+            ${getGoogleIconSvg("qr_code_scanner", 18)}<span>${escapeHtml(uzDictionary.inventory.oneClickInbound)} (F4)</span>
           </button>
-          <button type="button" class="btn-secondary" data-action="pos-cancel" style="min-height:${designTokens.spacing.minTouchTargetPosPx}px">
-            Bekor qilish (Esc)
+          <button type="button" class="btn-secondary ui-inline-icon" data-action="pos-cancel" style="min-height:${designTokens.spacing.minTouchTargetPosPx}px">
+            ${getGoogleIconSvg("close", 18)}<span>Bekor qilish (Esc)</span>
           </button>
         </div>
       </header>
@@ -364,17 +365,17 @@ export function renderPosScreenHtml(pos, currentTotalTiyin) {
             </div>
           </div>
           <div class="pos-payment-modes" role="radiogroup" aria-label="To'lov turi">
-            <button type="button" class="pay-mode active">Naqd (F5)</button>
-            <button type="button" class="pay-mode">Karta (F6)</button>
-            <button type="button" class="pay-mode">Aralash (F7)</button>
-            <button type="button" class="pay-mode">Nasiya daftari (F8)</button>
+            <button type="button" class="pay-mode active ui-inline-icon">${getGoogleIconSvg("payments", 16)}<span>Naqd (F5)</span></button>
+            <button type="button" class="pay-mode ui-inline-icon">${getGoogleIconSvg("credit_card", 16)}<span>Karta (F6)</span></button>
+            <button type="button" class="pay-mode ui-inline-icon">${getGoogleIconSvg("compare_arrows", 16)}<span>Aralash (F7)</span></button>
+            <button type="button" class="pay-mode ui-inline-icon">${getGoogleIconSvg("menu_book", 16)}<span>Nasiya daftari (F8)</span></button>
           </div>
           <div class="receipt-summary">
             <span>Jami to'lovga:</span>
             <div class="receipt-total tabular-nums" id="pos-total-display">${escapeHtml(formatTiyinUzs(currentTotalTiyin))}</div>
           </div>
-          <button type="button" class="btn-pos-pay" data-primary-cta="true" data-action="pos-pay" style="min-height:${designTokens.spacing.minTouchTargetPosPx}px">
-            TO'LASH (F12)
+          <button type="button" class="btn-pos-pay ui-inline-icon" data-primary-cta="true" data-action="pos-pay" style="min-height:${designTokens.spacing.minTouchTargetPosPx}px">
+            ${getGoogleIconSvg("payments", 22)}<span>TO'LASH (F12)</span>
           </button>
         </section>
       </div>

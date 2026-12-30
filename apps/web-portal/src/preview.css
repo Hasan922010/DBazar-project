@@ -2003,3 +2003,28 @@
         grid-template-columns: 1fr;
       }
     }
+
+/* Google Icons (Material Symbols Rounded) inline alignment */
+.g-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.ui-inline-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sidebar li.ui-inline-icon,
+.sidebar li a.ui-inline-icon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.btn-pos-pay.ui-inline-icon,
+.btn-primary-cta.ui-inline-icon,
+.btn-qr-inbound.ui-inline-icon,
+.btn-secondary.ui-inline-icon,
+.pay-mode.ui-inline-icon {
+  justify-content: center;
+}
