@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 88" width="360" height="88" role="img" aria-label="DBazar — Ulgurji Savdo va Cloud POS">
+  <defs>
+    <linearGradient id="dbazar-word-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7000FF" />
+      <stop offset="52%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#0EA5E9" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="80" height="80" rx="22" fill="url(#dbazar-word-bg)" />
+  <path d="M31 27 C31 19 57 19 57 27" fill="none" stroke="#FEF08A" stroke-width="4.8" stroke-linecap="round" />
+  <path d="M24 29 H42 C56 29 65 37 65 48 C65 59 56 67 42 67 H24 Z M34 38 V58 H41 C49 58 54 54 54 48 C54 42 49 38 41 38 Z" fill="#FFFFFF" fill-rule="evenodd" />
+  <circle cx="43" cy="48" r="4" fill="#FEF08A" />
+  <text x="102" y="48" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="34" font-weight="900" letter-spacing="-0.8" fill="#0F172A">DBazar</text>
+  <text x="103" y="70" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" letter-spacing="0.4" fill="#64748B">ULGURJI SAVDO &amp; CLOUD POS</text>
+</svg>

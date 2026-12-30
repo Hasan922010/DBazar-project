@@ -375,7 +375,79 @@ class TestDbazarArchitectureAndSecurityAudit:
         )
         assert status == 403
 
+        # Manufacturer 1-Click SubOrder Confirmation + Competitor IDOR Guard (404)
+        status, idor_confirm = _api_call(
+            client,
+            "POST",
+            f"/api/v1/orders/sub-orders/{mfg_sub_id}/confirm",
+            {},
+            token=dist_b_token,
+        )
+        assert status == 404
+
+        status, confirmed_sub = _api_call(
+            client,
+            "POST",
+            f"/api/v1/orders/sub-orders/{mfg_sub_id}/confirm",
+            {},
+            token=mfg_token,
+        )
+        assert status == 200, confirmed_sub
+        assert confirmed_sub["status"] == "CONFIRMED"
+
+        # Manufacturer Dashboard Aggregation API
+        status, mfg_dash = _api_call(
+            client,
+            "GET",
+            "/api/v1/iam/manufacturer-dashboard",
+            token=mfg_token,
+        )
+        assert status == 200, mfg_dash
+        assert mfg_dash["stir_inn"] == "301111111"
+        assert mfg_dash["kyb_status"] == "VERIFIED"
+        assert mfg_dash["active_products_count"] >= 1
+        assert mfg_dash["active_offers_count"] >= 1
+        assert mfg_dash["active_escrow_pending_tiyin"] == 99_000_000
+        assert len(mfg_dash["warehouses"]) == 1
+        assert len(mfg_dash["incoming_sub_orders"]) >= 1
+
         # 6. Logistics POD with Hidden Random OTP (Fix #3 & #4)
+        # Customer gives their OTP code to driver at delivery door
+        # First verify Mobile Buyer Profile endpoint exposes secret pod_otp_code & active_safe_payment_tiyin ONLY to the buyer
+        status, buyer_profile_before_pod = _api_call(
+            client,
+            "GET",
+            "/api/v1/iam/buyer-profile",
+            token=store_token,
+        )
+        assert status == 200, buyer_profile_before_pod
+        assert buyer_profile_before_pod["stir_inn"] == "304444444"
+        assert buyer_profile_before_pod["active_safe_payment_tiyin"] == 209_000_000
+        assert buyer_profile_before_pod["wallet_balance_tiyin"] == 91_000_000
+
+        status, updated_buyer_profile = _api_call(
+            client,
+            "PATCH",
+            "/api/v1/iam/buyer-profile",
+            {
+                "full_name": "Azizbek Karimov",
+                "phone": "+998904440044",
+                "store_name": "Baraka Minimarket #1 (Chilonzor)",
+                "region": "Toshkent shahri",
+                "delivery_address": "Toshkent sh., Chilonzor-9, 14-uy",
+                "is_2fa_enabled": True,
+                "telemetry_sharing_enabled": True,
+            },
+            token=store_token,
+        )
+        assert status == 200, updated_buyer_profile
+        assert updated_buyer_profile["full_name"] == "Azizbek Karimov"
+        assert updated_buyer_profile["store_name"] == "Baraka Minimarket #1 (Chilonzor)"
+        assert updated_buyer_profile["is_2fa_enabled"] is True
+        assert updated_buyer_profile["discount_tier_bps"] == 500
+        assert updated_buyer_profile["credit_limit_tiyin"] >= 500_000_000
+        assert updated_buyer_profile["app_version"] == "DBazar v1.0.0"
+
         for sub_order_data in order_resp["sub_orders"]:
             sub_id = sub_order_data["id"]
             status, shipment_resp = _api_call(
@@ -389,6 +461,19 @@ class TestDbazarArchitectureAndSecurityAudit:
             # Fix #3: pod_otp_code must NOT be exposed in driver ShipmentResponse
             assert "pod_otp_code" not in shipment_resp
             shipment_id = shipment_resp["id"]
+
+            # Buyer profile active_deliveries includes the secret 6-digit pod_otp_code for the buyer to read to driver
+            status, bp_with_delivery = _api_call(
+                client,
+                "GET",
+                "/api/v1/iam/buyer-profile",
+                token=store_token,
+            )
+            assert status == 200
+            matching_delivery = next(
+                d for d in bp_with_delivery["active_deliveries"] if d["shipment_id"] == shipment_id
+            )
+            assert len(matching_delivery["pod_otp_code"]) == 6
 
             # Competitor Distributor B cannot hijack GPS on this shipment (Fix #4)
             status, hijack_gps = _api_call(

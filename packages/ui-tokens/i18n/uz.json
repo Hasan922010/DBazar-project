@@ -1,27 +1,37 @@
 {
   "catalog": {
     "products": "Tovarlar",
-    "addToCart": "Savatga",
+    "productType": "Tovar turi",
+    "addToCart": "Savatga qo'shish",
     "priceComparison": "Narxlarni solishtirish",
-    "details": "Batafsil"
+    "details": "Batafsil",
+    "emptyCatalog": "Hozircha tovarlar yo'q",
+    "loadingSkeleton": "Ma'lumotlar yuklanmoqda..."
   },
   "inventory": {
-    "storeStock": "Do'kondagi qoldiq",
+    "storeStock": "Do'konlardagi qoldiq va sotuv",
     "dailySales": "Kunlik sotuv",
     "lowStock": "Tez tugaydigan tovarlar",
-    "oneClickInbound": "1 tugmada kirim"
+    "daysOfSupply": "Necha kunga yetishi",
+    "batchNumber": "Partiya raqami",
+    "oneClickInbound": "1 tugmada kirim (QR)"
   },
   "billing": {
-    "safePayment": "Xavfsiz to'lov",
-    "creditLimit": "Nasiya",
-    "pay": "To'lash"
+    "safePayment": "Xavfsiz to'lov (yetkazilguncha band)",
+    "sellerOrder": "Sotuvchi buyurtmasi",
+    "creditLimit": "Nasiya daftari",
+    "pay": "TO'LASH (F12)"
   },
   "logistics": {
+    "openInMap": "Xaritada ochish",
+    "callCustomer": "Qo'ng'iroq",
     "pickedUp": "Ombordan oldim",
     "inTransit": "Yo'lga chiqdim",
     "delivered": "Topshirdim"
   },
   "offline": {
-    "posOfflineBanner": "Internet uzildi — kassa oflayn ishlashda davom etmoqda"
+    "posOfflineBanner": "Oflayn rejim — kassa ishlamoqda",
+    "offlineQueueSaved": "Oflayn saqlandi (internetda yuboriladi)",
+    "networkError": "Aloqa uzildi — qayta urinib ko'ring"
   }
 }

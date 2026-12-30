@@ -55,6 +55,110 @@ export interface KybVerifyRequest {
   pkcs7_signature: string;
 }
 
+export interface BuyerActiveDeliveryItemSchema {
+  sub_order_id: string;
+  shipment_id?: string | null;
+  seller_name: string;
+  status: string;
+  subtotal_amount_tiyin: number;
+  waybill_qr_token: string;
+  pod_otp_code: string;
+  is_pos_inbounded: boolean;
+}
+
+export interface BuyerPosStoreItemSchema {
+  id: string;
+  name: string;
+  terminal_id: string;
+  address: string;
+  is_active: boolean;
+  last_hlc_timestamp: string;
+}
+
+export interface BuyerTelemetryPermissionItemSchema {
+  viewer_org_id: string;
+  viewer_org_name: string;
+  is_active: boolean;
+}
+
+export interface MobileBuyerProfileResponse {
+  user_id: string;
+  username: string;
+  full_name: string;
+  phone: string;
+  is_2fa_enabled: boolean;
+  organization_id: string;
+  store_name: string;
+  legal_name: string;
+  stir_inn: string;
+  kyb_status: string;
+  region: string;
+  delivery_address: string;
+  wallet_balance_tiyin: number;
+  credit_limit_tiyin: number;
+  discount_tier_bps: number;
+  active_safe_payment_tiyin: number;
+  total_orders_count: number;
+  pos_stores_count: number;
+  telemetry_permissions_count: number;
+  telemetry_sharing_enabled: boolean;
+  active_pos_store_id?: string | null;
+  pos_stores?: BuyerPosStoreItemSchema[];
+  telemetry_permissions?: BuyerTelemetryPermissionItemSchema[];
+  active_deliveries: BuyerActiveDeliveryItemSchema[];
+  app_version?: string;
+}
+
+export interface UpdateMobileBuyerProfileRequest {
+  full_name?: string | null;
+  phone?: string | null;
+  store_name?: string | null;
+  region?: string | null;
+  delivery_address?: string | null;
+  is_2fa_enabled?: boolean | null;
+  telemetry_sharing_enabled?: boolean | null;
+}
+
+export interface ManufacturerIncomingSubOrderSchema {
+  sub_order_id: string;
+  buyer_org_name: string;
+  status: string;
+  subtotal_amount_tiyin: number;
+  waybill_qr_token: string;
+  items_count: number;
+}
+
+export interface ManufacturerWarehouseSummarySchema {
+  id: string;
+  name: string;
+  code: string;
+  region: string;
+  total_available_qty: number;
+  total_reserved_qty: number;
+}
+
+export interface ManufacturerDashboardResponse {
+  organization_id: string;
+  factory_name: string;
+  legal_name: string;
+  stir_inn: string;
+  kyb_status: string;
+  region: string;
+  seller_payout_balance_tiyin: number;
+  active_escrow_pending_tiyin: number;
+  active_products_count: number;
+  active_offers_count: number;
+  total_factory_stock_qty: number;
+  pending_sub_orders_count: number;
+  connected_dealers_count: number;
+  total_store_stock_qty: number;
+  total_store_sold_qty: number;
+  low_stock_alert_count: number;
+  forecast_next_30d_total_qty: number;
+  warehouses: ManufacturerWarehouseSummarySchema[];
+  incoming_sub_orders: ManufacturerIncomingSubOrderSchema[];
+}
+
 export interface CreateProductVariantRequest {
   name: string;
   brand?: string;
@@ -518,6 +622,24 @@ export interface ApiOperations {
     request: void;
     response: UserProfileResponse;
   };
+  getMobileBuyerProfile: {
+    method: "GET";
+    path: "/api/v1/iam/buyer-profile";
+    request: void;
+    response: MobileBuyerProfileResponse;
+  };
+  updateMobileBuyerProfile: {
+    method: "PATCH";
+    path: "/api/v1/iam/buyer-profile";
+    request: UpdateMobileBuyerProfileRequest;
+    response: MobileBuyerProfileResponse;
+  };
+  getManufacturerDashboard: {
+    method: "GET";
+    path: "/api/v1/iam/manufacturer-dashboard";
+    request: void;
+    response: ManufacturerDashboardResponse;
+  };
   createCatalogProductVariant: {
     method: "POST";
     path: "/api/v1/catalog/products";
@@ -625,6 +747,12 @@ export interface ApiOperations {
     path: "/api/v1/orders/rfq/tenders/{tender_id}/award";
     request: void;
     response: OrderResponse;
+  };
+  confirmSellerSubOrder: {
+    method: "POST";
+    path: "/api/v1/orders/sub-orders/{sub_order_id}/confirm";
+    request: void;
+    response: SubOrderResponse;
   };
   topupBuyerWallet: {
     method: "POST";

@@ -15,7 +15,10 @@ SECRET_KEY = os.environ.get(
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() in ("1", "true", "yes")
 
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "*").split(",")
+if not DEBUG and (not SECRET_KEY or SECRET_KEY.startswith("django-insecure-")):
+    raise RuntimeError("Production rejimida xavfsiz DJANGO_SECRET_KEY muhit o'zgaruvchisi o'rnatilishi shart.")
+
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
 
 HAS_UNFOLD = importlib.util.find_spec("unfold") is not None
 HAS_CHANNELS = importlib.util.find_spec("channels") is not None

@@ -49,10 +49,11 @@ run_all_tests() {
   cd "$BACKEND_DIR"
   "$PYTHON_BIN" -m pytest
 
-  echo "==> [4/4] Frontend ilovalar testlari (Web-Portal, Offline-First POS SQLite, Mobile App)..."
+  echo "==> [4/4] Frontend ilovalar va UX/UI Minimalist Audit testlari (/ux-audit-playwright)..."
   cd "$ROOT_DIR"
   node --test \
     apps/web-portal/tests/web-portal.test.js \
+    apps/web-portal/tests/ux-audit-playwright.test.js \
     apps/pos-client/tests/pos-client.test.js \
     apps/mobile-app/tests/mobile-app.test.js
 
@@ -63,6 +64,11 @@ run_all_tests() {
 }
 
 start_servers() {
+  # Terminate any stale preview-server or runserver processes from earlier sessions so port 3000 serves fresh code
+  pkill -f "apps/web-portal/src/preview-server.js" 2>/dev/null || true
+  pkill -f "manage.py runserver" 2>/dev/null || true
+  sleep 0.3
+
   BACKEND_PORT="$(pick_free_port "${BACKEND_PORT:-8000}")"
   FRONTEND_PORT="$(pick_free_port "${FRONTEND_PORT:-3000}")"
 
@@ -87,7 +93,7 @@ start_servers() {
   BACKEND_PID=$!
 
   cd "$ROOT_DIR"
-  PORT="$FRONTEND_PORT" BACKEND_PORT="$BACKEND_PORT" node apps/web-portal/src/preview-server.js &
+  PORT="$FRONTEND_PORT" BACKEND_PORT="$BACKEND_PORT" node --watch apps/web-portal/src/preview-server.js &
   FRONTEND_PID=$!
 
   wait "$BACKEND_PID" "$FRONTEND_PID"

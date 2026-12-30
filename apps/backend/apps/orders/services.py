@@ -306,3 +306,39 @@ def award_best_rfq_bid(
     return Order.objects.prefetch_related("sub_orders__items__variant__product", "sub_orders__seller_org").get(
         id=order.id
     )
+
+
+@transaction.atomic
+def confirm_sub_order_by_seller(
+    *,
+    seller_org: Organization,
+    sub_order_id: uuid.UUID,
+) -> SubOrder:
+    """
+    Allows a Manufacturer or Intermediary seller to confirm their own incoming SubOrder in 1 click.
+    Enforces strict tenant ownership (IDOR protection -> 404 if owned by another seller).
+    """
+    sub_order = (
+        SubOrder.objects.select_for_update()
+        .filter(id=sub_order_id, seller_org=seller_org)
+        .first()
+    )
+    if sub_order is None:
+        raise ApiError(404, "SUB_ORDER_NOT_FOUND", "Buyurtma topilmadi yoki sizning tashkilotingizga tegishli emas.")
+
+    if sub_order.status in (OrderStatus.CANCELLED, OrderStatus.DELIVERED):
+        raise ApiError(
+            409,
+            "SUB_ORDER_NOT_CONFIRMABLE",
+            f"Joriy holatdagi ({sub_order.status}) buyurtmani tasdiqlab bo'lmaydi.",
+        )
+
+    if sub_order.status != OrderStatus.CONFIRMED:
+        sub_order.status = OrderStatus.CONFIRMED
+        sub_order.save(update_fields=["status", "updated_at"])
+
+    return (
+        SubOrder.objects.select_related("seller_org")
+        .prefetch_related("items__variant__product")
+        .get(id=sub_order.id)
+    )

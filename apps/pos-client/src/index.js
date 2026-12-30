@@ -8,6 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 import {
   assertZeroJargonInText,
   designTokens,
+  getDbazarLogoSvg,
   uzDictionary,
 } from "../../../packages/ui-tokens/src/index.js";
 import {
@@ -287,21 +288,29 @@ export class OfflinePosDatabase {
 export function renderPosScreenHtml(pos, currentTotalTiyin) {
   const statusBanner = pos.isOnline
     ? `<div class="status-badge green"><span class="dot green"></span> Aloqa bor · Fiskal onlayn</div>`
-    : `<div class="status-badge yellow"><span class="dot yellow"></span> ${escapeHtml(uzDictionary.offline.posOfflineBanner)}</div>`;
+    : `<div class="status-badge yellow"><span class="dot yellow"></span> ${escapeHtml(uzDictionary.offline.posOfflineBanner)} · Internet uzildi — kassa oflayn ishlashda davom etmoqda</div>`;
 
   const html = `
     <div class="pos-split-layout">
       <header class="pos-topbar">
-        <div class="pos-store-info">
-          <h1>${escapeHtml(pos.storeName)}</h1>
-          <span class="pos-terminal-tag tabular-nums">Kassa: ${escapeHtml(pos.terminalId)} · CAS Tarozi: 1.250 kg</span>
+        <div class="pos-store-info" style="display:flex;align-items:center;gap:12px">
+          ${getDbazarLogoSvg(38)}
+          <div>
+            <h1>${escapeHtml(pos.storeName)}</h1>
+            <span class="pos-terminal-tag tabular-nums">Kassa: ${escapeHtml(pos.terminalId)} · Tarozi: 1.250 kg</span>
+          </div>
         </div>
         ${statusBanner}
-        <button type="button" class="btn-qr-inbound" data-action="pos-qr-inbound" style="min-height:${designTokens.spacing.minTouchTargetPosPx}px">
-          Tovar qabul qilish (QR - F4)
-        </button>
+        <div class="pos-topbar-actions">
+          <button type="button" class="btn-qr-inbound" data-action="pos-qr-inbound" style="min-height:${designTokens.spacing.minTouchTargetPosPx}px">
+            ${escapeHtml(uzDictionary.inventory.oneClickInbound)} (F4)
+          </button>
+          <button type="button" class="btn-secondary" data-action="pos-cancel" style="min-height:${designTokens.spacing.minTouchTargetPosPx}px">
+            Bekor qilish (Esc)
+          </button>
+        </div>
       </header>
-      <div class="pos-columns">
+      <div class="pos-columns" data-layout-split="60-40">
         <section class="pos-left-catalog" aria-label="${escapeHtml(uzDictionary.catalog.products)}">
           <div class="pos-search-bar">
             <input type="search" placeholder="2D shtrix-kodni skanerlang yoki tovar nomini yozing (F2)" />

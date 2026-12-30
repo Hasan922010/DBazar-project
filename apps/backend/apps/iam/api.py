@@ -10,13 +10,19 @@ from apps.iam.schemas import (
     AuthTokenResponse,
     KybVerifyRequest,
     LoginRequest,
+    ManufacturerDashboardResponse,
+    MobileBuyerProfileResponse,
     OrganizationResponse,
     RegisterOrganizationRequest,
+    UpdateMobileBuyerProfileRequest,
     UserProfileResponse,
 )
 from apps.iam.services import (
     authenticate_user_credentials,
+    get_manufacturer_dashboard_summary,
+    get_mobile_buyer_profile_summary,
     register_organization_and_user,
+    update_mobile_buyer_profile,
     verify_organization_kyb_with_eimzo,
 )
 from config.api_router import ApiError, api_router
@@ -93,3 +99,60 @@ def verify_kyb_endpoint(request: HttpRequest, payload: KybVerifyRequest) -> Orga
 def me_endpoint(request: HttpRequest) -> UserProfileResponse:
     user: User = request.user  # type: ignore[assignment]
     return UserProfileResponse.model_validate(user)
+
+
+@api_router.get(
+    "iam/buyer-profile",
+    response=MobileBuyerProfileResponse,
+    status_code=200,
+    tags=["IAM & Mobile Buyer Profile"],
+    summary="Mobil Xaridor Profili: Hamyon, Nasiya limiti, 3-5% chegirma, Kassa ruxsatlari va 6 xonali yuk qabul kodlari (OTP)",
+    auth=True,
+    operation_id="getMobileBuyerProfile",
+)
+def get_buyer_profile_endpoint(request: HttpRequest) -> MobileBuyerProfileResponse:
+    user: User = request.user  # type: ignore[assignment]
+    data = get_mobile_buyer_profile_summary(user)
+    return MobileBuyerProfileResponse(**data)
+
+
+@api_router.patch(
+    "iam/buyer-profile",
+    response=MobileBuyerProfileResponse,
+    status_code=200,
+    tags=["IAM & Mobile Buyer Profile"],
+    summary="Mobil Xaridor Profili sozlamalarini (ism-familiya, telefon, do'kon nomi, manzil, 2FA, qoldiq ulashish) yangilash",
+    auth=True,
+    operation_id="updateMobileBuyerProfile",
+)
+def update_buyer_profile_endpoint(
+    request: HttpRequest,
+    payload: UpdateMobileBuyerProfileRequest,
+) -> MobileBuyerProfileResponse:
+    user: User = request.user  # type: ignore[assignment]
+    data = update_mobile_buyer_profile(
+        user=user,
+        full_name=payload.full_name,
+        phone=payload.phone,
+        store_name=payload.store_name,
+        region=payload.region,
+        delivery_address=payload.delivery_address,
+        is_2fa_enabled=payload.is_2fa_enabled,
+        telemetry_sharing_enabled=payload.telemetry_sharing_enabled,
+    )
+    return MobileBuyerProfileResponse(**data)
+
+
+@api_router.get(
+    "iam/manufacturer-dashboard",
+    response=ManufacturerDashboardResponse,
+    status_code=200,
+    tags=["IAM & Manufacturer Cabinet"],
+    summary="Ishlab chiqaruvchi kabineti: Zavod omborlari, SELLER_PAYOUT balansi, kelgan buyurtmalar, VMI va AI talab prognozi",
+    auth=True,
+    operation_id="getManufacturerDashboard",
+)
+def get_manufacturer_dashboard_endpoint(request: HttpRequest) -> ManufacturerDashboardResponse:
+    user: User = request.user  # type: ignore[assignment]
+    data = get_manufacturer_dashboard_summary(user)
+    return ManufacturerDashboardResponse(**data)

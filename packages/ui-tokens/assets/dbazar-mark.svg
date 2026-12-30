@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="DBazar Logo">
+  <defs>
+    <linearGradient id="dbazar-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7000FF" />
+      <stop offset="52%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#0EA5E9" />
+    </linearGradient>
+    <linearGradient id="dbazar-glass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="124" fill="url(#dbazar-bg)" />
+  <rect x="24" y="24" width="464" height="232" rx="112" fill="url(#dbazar-glass)" />
+  <rect x="16" y="16" width="480" height="480" rx="124" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="8" />
+  <!-- Market bag arch handle -->
+  <path d="M196 154 C196 112 316 112 316 154" fill="none" stroke="#FEF08A" stroke-width="26" stroke-linecap="round" />
+  <!-- Bold geometric 'D' trade emblem -->
+  <path d="M154 166 H254 C332 166 382 214 382 276 C382 338 332 386 254 386 H154 Z M212 220 V332 H252 C296 332 322 308 322 276 C322 244 296 220 252 220 Z" fill="#FFFFFF" fill-rule="evenodd" />
+  <!-- Trade-verified emerald/gold spark dot -->
+  <circle cx="260" cy="276" r="22" fill="#FEF08A" />
+</svg>

@@ -24,6 +24,7 @@ from apps.orders.schemas import (
 from apps.orders.services import (
     award_best_rfq_bid,
     cancel_pending_order,
+    confirm_sub_order_by_seller,
     create_b2b_order_with_splitting,
     create_rfq_tender,
     get_waybill_by_qr_token,
@@ -249,3 +250,25 @@ def award_rfq_tender_endpoint(
         tender_id=uuid.UUID(tender_id),
     )
     return serialize_order(order)
+
+
+@api_router.post(
+    "orders/sub-orders/{sub_order_id}/confirm",
+    response=SubOrderResponse,
+    status_code=200,
+    tags=["Orders"],
+    summary="Ishlab chiqaruvchi/sotuvchi tomonidan kelgan buyurtmani 1 bosishda tasdiqlash (CONFIRMED)",
+    auth=True,
+    operation_id="confirmSellerSubOrder",
+)
+def confirm_sub_order_endpoint(
+    request: HttpRequest,
+    sub_order_id: str,
+) -> SubOrderResponse:
+    user: User = request.user  # type: ignore[assignment]
+    seller_org = require_roles(user, [OrganizationRole.MANUFACTURER, OrganizationRole.INTERMEDIARY])
+    sub_order = confirm_sub_order_by_seller(
+        seller_org=seller_org,
+        sub_order_id=uuid.UUID(sub_order_id),
+    )
+    return serialize_sub_order(sub_order)

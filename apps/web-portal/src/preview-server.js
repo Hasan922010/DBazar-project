@@ -14,59 +14,40 @@ import { fileURLToPath } from "node:url";
 
 import { WebPortalStore, renderCabinetHtml } from "./index.js";
 import { OfflinePosDatabase, renderPosScreenHtml } from "../../pos-client/src/index.js";
-import { MobileAppController, renderMobileScreenHtml } from "../../mobile-app/src/index.js";
+import {
+  MOBILE_CATALOG_PRODUCTS,
+  MobileAppController,
+  renderMobileScreenHtml,
+} from "../../mobile-app/src/index.js";
 import { SAMPLE_OFFER } from "../../../packages/shared-utils/src/index.js";
+import {
+  DBAZAR_LOGO_FULL_SVG,
+  DBAZAR_LOGO_MARK_SVG,
+  getDbazarLogoSvg,
+} from "../../../packages/ui-tokens/src/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const cssPath = path.join(__dirname, "../../../packages/ui-tokens/design-system.css");
 const baseCss = fs.readFileSync(cssPath, "utf-8");
+const previewCss = baseCss + "\n" + fs.readFileSync(path.join(__dirname, "preview.css"), "utf-8");
 
-const CATALOG_OFFERS = [
-  SAMPLE_OFFER,
-  {
-    id: "22222222-1111-1111-1111-111111111111",
-    seller_id: "22222222-2222-2222-2222-222222222222",
-    seller_name: "Tashkent Agro Distribyutor",
-    base_price_tiyin: 22_000_000,
-    min_order_qty: 2,
-    price_tiers: [{ min_qty: 10, max_qty: null, unit_price_tiyin: 21_000_000 }],
-    variant: {
-      id: "33333333-4444-4444-4444-444444444444",
-      product_id: "44444444-5555-5555-5555-555555555555",
-      product_name: "Birinchi navli bug'doy uni",
-      brand: "Don",
-      sku: "UN-50KG",
-      variant_name: "50 kg qop",
-      mxik_code: "01101002001000002",
-      barcode: "4780020020022",
-      unit_type: "KG",
-      packaging_coefficient: 1,
-      weight_grams: 50000,
+const CATALOG_OFFERS = MOBILE_CATALOG_PRODUCTS.slice(0, 3);
+const CLIENT_CATALOG_MAP = Object.fromEntries(
+  MOBILE_CATALOG_PRODUCTS.map((p) => [
+    p.id,
+    {
+      id: p.id,
+      name: p.name,
+      sellerName: p.sellerName,
+      basePriceTiyin: p.basePriceTiyin,
+      tierPriceTiyin: p.tierPriceTiyin,
+      tierMinQty: p.price_tiers[p.price_tiers.length - 1].min_qty,
+      stepQty: p.minOrderQty,
     },
-  },
-  {
-    id: "33333333-1111-1111-1111-111111111111",
-    seller_id: "22222222-2222-2222-2222-222222222222",
-    seller_name: "Xorazm Shakar Zavodi",
-    base_price_tiyin: 32_500_000,
-    min_order_qty: 5,
-    price_tiers: [{ min_qty: 20, max_qty: null, unit_price_tiyin: 31_000_000 }],
-    variant: {
-      id: "33333333-6666-6666-6666-666666666666",
-      product_id: "44444444-7777-7777-7777-777777777777",
-      product_name: "Oq Kristall Shakar",
-      brand: "Xorazm",
-      sku: "SHAKAR-25KG",
-      variant_name: "25 kg qop",
-      mxik_code: "01701001001000003",
-      barcode: "4780030030033",
-      unit_type: "KG",
-      packaging_coefficient: 1,
-      weight_grams: 25000,
-    },
-  },
-];
+  ])
+);
 
+const host = process.env.HOST || "127.0.0.1";
 const port = Number(process.env.PORT || 3000);
 const backendPort = Number(process.env.BACKEND_PORT || 8001);
 
@@ -87,6 +68,8 @@ function buildPage(urlObj) {
     viewHtml = renderPosScreenHtml(pos, 18_500_000);
   } else if (appMode === "mobile") {
     const mob = new MobileAppController(role === "DRIVER" ? "DRIVER" : "BUYER_OR_AGENT");
+    const requestedTab = urlObj.searchParams.get("tab") || "PROFIL";
+    const requestedSection = urlObj.searchParams.get("section") || "";
     if (role === "DRIVER") {
       mob.activeDelivery = {
         shipmentId: "99999999-9999-9999-9999-999999999999",
@@ -99,11 +82,23 @@ function buildPage(urlObj) {
         lngMicrodeg: 69240562,
       };
     } else {
+      mob.setActiveTab(requestedTab);
+      if (requestedSection) {
+        try {
+          mob.openProfileSection(requestedSection);
+        } catch (_e) {}
+      }
       mob.tapAddProduct(SAMPLE_OFFER, 50);
     }
     viewHtml = renderMobileScreenHtml(mob);
   } else {
     const store = new WebPortalStore(role);
+    const requestedPortalSection = urlObj.searchParams.get("section") || "";
+    if (role === "MANUFACTURER" && requestedPortalSection) {
+      try {
+        store.setActiveSection(requestedPortalSection);
+      } catch (_e) {}
+    }
     store.addToCartOneClick(SAMPLE_OFFER, 10);
     if (drawerOpen) store.openDetailsDrawer(SAMPLE_OFFER, "BATCH-OIL-2026-11");
     viewHtml = renderCabinetHtml(store, {
@@ -131,744 +126,13 @@ function buildPage(urlObj) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>DBazar — Minimalistik B2B & Cloud POS</title>
-  <style>
-    ${baseCss}
-
-    /* Top Workspace Navigation Bar */
-    .preview-switcher {
-      display: flex;
-      gap: 8px;
-      padding: 10px 20px;
-      background: #0F172A;
-      color: #F8FAFC;
-      flex-wrap: wrap;
-      align-items: center;
-      border-bottom: 1px solid #1E293B;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .preview-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-right: 8px;
-      color: #60A5FA;
-    }
-    .preview-switcher a {
-      color: #CBD5E1;
-      text-decoration: none;
-      padding: 7px 13px;
-      border-radius: 9999px;
-      background: #1E293B;
-      font-size: 0.82rem;
-      font-weight: 600;
-      border: 1px solid #334155;
-      transition: all 150ms ease;
-    }
-    .preview-switcher a:hover,
-    .preview-switcher a.active {
-      background: #2563EB;
-      color: #FFFFFF;
-      border-color: #3B82F6;
-    }
-    .preview-api-links {
-      margin-left: auto;
-      display: flex;
-      gap: 6px;
-    }
-    .preview-api-links a {
-      background: rgba(16, 185, 129, 0.14);
-      color: #34D399;
-      border-color: rgba(16, 185, 129, 0.3);
-    }
-
-    /* Web-Portal Layout */
-    .web-portal-layout {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      min-height: calc(100vh - 54px);
-      background-color: var(--bg-surface);
-    }
-    .sidebar {
-      background-color: var(--bg-primary);
-      border-right: 1px solid var(--border-subtle);
-      padding: 24px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 4px 8px;
-    }
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #2563EB, #1D4ED8);
-      color: #FFFFFF;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      box-shadow: var(--shadow-sm);
-    }
-    .brand-lockup strong {
-      display: block;
-      font-size: 1.05rem;
-      line-height: 1.2;
-    }
-    .brand-lockup span {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-    .role-chip {
-      background-color: var(--brand-primary-soft);
-      color: var(--brand-primary);
-      padding: 8px 12px;
-      border-radius: var(--radius-md);
-      font-size: 0.8rem;
-      font-weight: 700;
-      border: 1px solid rgba(37, 99, 235, 0.2);
-    }
-    .sidebar ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .sidebar li {
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      font-weight: 600;
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all var(--transition-fast);
-    }
-    .sidebar li:hover {
-      background-color: var(--bg-subtle);
-      color: var(--text-primary);
-    }
-    .sidebar li.active {
-      background-color: var(--brand-primary);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-xs);
-    }
-    .sidebar-footer {
-      margin-top: auto;
-      padding-top: 16px;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    /* Main Content Area */
-    .content {
-      padding: 28px 36px;
-      max-width: 1320px;
-      width: 100%;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 20px;
-      margin-bottom: 28px;
-      flex-wrap: wrap;
-    }
-    .topbar-titles h1 {
-      margin: 0 0 4px 0;
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .topbar-titles p {
-      margin: 0;
-      color: var(--text-secondary);
-      font-size: 0.92rem;
-    }
-    .topbar-controls {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    /* 3 Traffic-Light KPI Cards */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      margin-bottom: 28px;
-    }
-    .kpi-card {
-      background-color: var(--bg-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 22px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: var(--shadow-xs);
-      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-    }
-    .kpi-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-    }
-    .kpi-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-    .kpi-card strong {
-      font-size: 2rem;
-      font-weight: 800;
-      line-height: 1.1;
-    }
-    .kpi-caption {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-    .kpi-card[data-status="GREEN"] { border-top: 4px solid var(--status-ready); }
-    .kpi-card[data-status="YELLOW"] { border-top: 4px solid var(--status-pending); }
-    .kpi-card[data-status="RED"] { border-top: 4px solid var(--status-alert); }
-
-    /* Clean Catalog Table Card */
-    .catalog-card {
-      background-color: var(--bg-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-    }
-    .catalog-card-header {
-      padding: 20px 24px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .catalog-card-header h2 {
-      margin: 0 0 2px 0;
-      font-size: 1.15rem;
-    }
-    .catalog-card-header p {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-    .cart-pill {
-      background-color: var(--brand-primary-soft);
-      color: var(--brand-primary);
-      padding: 10px 16px;
-      border-radius: var(--radius-md);
-      font-size: 0.92rem;
-      border: 1px solid rgba(37, 99, 235, 0.2);
-    }
-    .table-row {
-      display: grid;
-      grid-template-columns: 2.2fr 1.3fr 1.2fr auto;
-      align-items: center;
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--border-subtle);
-      gap: 16px;
-      transition: background-color var(--transition-fast);
-    }
-    .table-row:last-child { border-bottom: none; }
-    .table-row:hover { background-color: var(--bg-surface); }
-    .cell-product {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .product-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background-color: var(--brand-primary-soft);
-      color: var(--brand-primary);
-      font-weight: 800;
-      font-size: 1.1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .product-title {
-      font-weight: 700;
-      font-size: 0.98rem;
-      margin-bottom: 2px;
-    }
-    .product-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-    .cell-seller {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-    }
-    .seller-name {
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-    .base-price {
-      font-weight: 800;
-      font-size: 1.05rem;
-    }
-    .tier-pill {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background-color: var(--status-ready-bg);
-      color: var(--status-ready-text);
-    }
-    .cell-actions {
-      display: flex;
-      gap: 10px;
-    }
-
-    /* Progressive Disclosure Side Drawer */
-    .side-drawer {
-      position: fixed;
-      top: 54px;
-      right: 0;
-      width: 400px;
-      bottom: 0;
-      background-color: var(--bg-primary);
-      border-left: 1px solid var(--border-strong);
-      padding: 28px 24px;
-      box-shadow: var(--shadow-lg);
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .drawer-eyebrow {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--brand-primary);
-      font-weight: 700;
-    }
-    .drawer-header h3 {
-      margin: 4px 0 0 0;
-      font-size: 1.2rem;
-    }
-    .drawer-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .drawer-item {
-      padding: 14px 16px;
-      border-radius: var(--radius-md);
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .drawer-item span {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-    .drawer-item strong {
-      font-size: 1rem;
-    }
-
-    /* Offline-First POS Workstation Layout */
-    .pos-split-layout {
-      padding: 20px 28px;
-      max-width: 1380px;
-      margin: 0 auto;
-    }
-    .pos-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      padding: 16px 22px;
-      background-color: var(--bg-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-xs);
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .pos-store-info h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 800;
-    }
-    .pos-terminal-tag {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-    .pos-columns {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-    .pos-left-catalog, .pos-right-receipt {
-      background-color: var(--bg-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .pos-tiles-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-    .pos-product-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-      padding: 18px;
-      min-height: 132px;
-      background-color: var(--bg-surface);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      gap: 8px;
-    }
-    .pos-product-tile:hover {
-      border-color: var(--brand-primary);
-      background-color: var(--brand-primary-soft);
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-sm);
-    }
-    .tile-category {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-    .pos-product-tile strong {
-      font-size: 1.02rem;
-      color: var(--text-primary);
-    }
-    .tile-price {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--brand-primary);
-    }
-    .receipt-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .receipt-lines {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 180px;
-    }
-    .receipt-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 14px;
-      background-color: var(--bg-surface);
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-    }
-    .receipt-line small {
-      display: block;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-    }
-    .pos-payment-modes {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    .pay-mode {
-      min-height: 44px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      color: var(--text-secondary);
-      font-size: 0.85rem;
-    }
-    .pay-mode.active {
-      background-color: var(--brand-primary-soft);
-      border-color: var(--brand-primary);
-      color: var(--brand-primary);
-    }
-    .receipt-summary {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding-top: 12px;
-      border-top: 2px dashed var(--border-strong);
-    }
-    .receipt-total {
-      font-size: 2.1rem;
-      font-weight: 900;
-      color: var(--text-primary);
-    }
-
-    /* Mobile Device Frame */
-    .mobile-shell {
-      max-width: 412px;
-      margin: 28px auto;
-      border: 8px solid #1E293B;
-      border-radius: 36px;
-      overflow: hidden;
-      background-color: var(--bg-primary);
-      box-shadow: var(--shadow-lg);
-    }
-    .mobile-notch {
-      width: 120px;
-      height: 20px;
-      background: #1E293B;
-      margin: 0 auto;
-      border-bottom-left-radius: 14px;
-      border-bottom-right-radius: 14px;
-    }
-    .mobile-shell main {
-      padding: 20px;
-      min-height: 540px;
-      display: flex;
-      flex-direction: column;
-    }
-    .buyer-screen, .driver-screen {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      flex: 1;
-    }
-    .mobile-header, .mobile-status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .mobile-product-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .mobile-product-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-    }
-    .mobile-product-card p {
-      margin: 4px 0 0 0;
-      font-size: 0.85rem;
-      color: var(--brand-primary);
-      font-weight: 700;
-    }
-    .mobile-plus-btn {
-      font-size: 1.4rem;
-      font-weight: 800;
-      background-color: var(--brand-primary-soft);
-      color: var(--brand-primary);
-      border-color: var(--brand-primary);
-    }
-    .mobile-checkout-bar {
-      margin-top: auto;
-      padding: 16px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .cart-summary {
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
-    .driver-map-card {
-      height: 150px;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(135deg, #DBEAFE 0%, #EFF6FF 100%);
-      border: 1px solid #BFDBFE;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 24px;
-      overflow: hidden;
-    }
-    [data-theme="dark"] .driver-map-card {
-      background: linear-gradient(135deg, #1E3A8A 0%, #172554 100%);
-      border-color: #1D4ED8;
-    }
-    .map-route-line {
-      position: absolute;
-      left: 50px;
-      right: 50px;
-      height: 4px;
-      background: repeating-linear-gradient(90deg, #2563EB 0, #2563EB 10px, transparent 10px, transparent 18px);
-    }
-    .map-pin {
-      position: relative;
-      z-index: 2;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-primary);
-      font-size: 0.78rem;
-      font-weight: 700;
-      box-shadow: var(--shadow-sm);
-    }
-    .driver-customer-card {
-      padding: 18px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .driver-customer-card h2 {
-      margin: 0;
-      font-size: 1.2rem;
-    }
-    .driver-customer-card p {
-      margin: 0 0 8px 0;
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-    }
-    .driver-pod-box {
-      padding: 14px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .driver-pod-box label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-    .driver-pod-box input {
-      width: 110px;
-      min-height: 42px;
-      text-align: center;
-      font-size: 1.1rem;
-      font-weight: 800;
-      border: 1.5px solid var(--brand-primary);
-      border-radius: var(--radius-sm);
-      background: var(--bg-primary);
-      color: var(--text-primary);
-    }
-    .driver-main-cta {
-      margin-top: auto;
-      width: 100%;
-      font-size: 1.15rem;
-    }
-    .bottom-tab-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-top: 1px solid var(--border-subtle);
-      background-color: var(--bg-surface);
-      padding: 4px;
-      gap: 4px;
-    }
-    .bottom-tab {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      font-weight: 700;
-      border-radius: var(--radius-sm);
-    }
-    .bottom-tab.active {
-      background-color: var(--brand-primary-soft);
-      color: var(--brand-primary);
-    }
-
-    input[type="search"] {
-      width: 100%;
-      min-height: 48px;
-      padding: 0 16px;
-      border: 1.5px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      font-size: 0.95rem;
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-    }
-
-    /* Toast Feedback */
-    #dbazar-toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #0F172A;
-      color: #FFFFFF;
-      padding: 14px 20px;
-      border-radius: var(--radius-md);
-      font-weight: 600;
-      font-size: 0.9rem;
-      box-shadow: var(--shadow-lg);
-      border-left: 4px solid #16A34A;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(12px);
-      transition: all 200ms ease;
-      z-index: 200;
-    }
-    #dbazar-toast.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @media (max-width: 960px) {
-      .web-portal-layout, .pos-columns, .kpi-grid {
-        grid-template-columns: 1fr;
-      }
-      .table-row {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="/assets/preview.css" />
 </head>
 <body>
   <div class="preview-switcher">
-    <div class="preview-brand">◆ DBazar UI Tizimi</div>
+    <div class="preview-brand">${getDbazarLogoSvg(26)} <span>DBazar</span></div>
     <a href="/?app=web&role=MANUFACTURER" class="${activeKey.startsWith("web:MANUFACTURER") ? "active" : ""}">1. Ishlab chiqaruvchi</a>
     <a href="/?app=web&role=INTERMEDIARY" class="${activeKey.startsWith("web:INTERMEDIARY") ? "active" : ""}">2. Distribyutor</a>
     <a href="/?app=web&role=CUSTOMER" class="${activeKey === "web:CUSTOMER:0:0" ? "active" : ""}">3. Xaridor Portali</a>
@@ -900,6 +164,23 @@ function buildPage(urlObj) {
       function formatSom(tiyin) {
         const som = Math.round(tiyin / 100);
         return som.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, " ") + " so'm";
+      }
+
+      function escHtml(v) {
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function secureSixDigitOtp() {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const buf = new Uint32Array(1);
+          window.crypto.getRandomValues(buf);
+          return String(100000 + (buf[0] % 900000));
+        }
+        return "482910";
       }
 
       // 1. Theme Switcher (Light / Dark / System)
@@ -956,6 +237,137 @@ function buildPage(urlObj) {
         });
       }
 
+      // 2b. Manufacturer ("Ishlab chiqaruvchi") 5-Section Navigation, 3-Step Product Wizard & Live Actions
+      function switchPortalSection(secKey) {
+        document.querySelectorAll(".sidebar li[data-portal-nav]").forEach((li) => {
+          li.classList.toggle("active", li.getAttribute("data-portal-nav") === secKey);
+        });
+        document.querySelectorAll("[data-portal-section]").forEach((sec) => {
+          const match = sec.getAttribute("data-portal-section") === secKey;
+          sec.classList.toggle("active", match);
+          sec.setAttribute("data-section-active", match ? "true" : "false");
+        });
+        const url = new URL(window.location.href);
+        url.searchParams.set("section", secKey);
+        window.history.replaceState({}, "", url.toString());
+      }
+
+      document.addEventListener("click", (e) => {
+        const navEl = e.target.closest("[data-portal-nav]");
+        if (navEl && document.querySelector("[data-portal-section]")) {
+          e.preventDefault();
+          const secKey = navEl.getAttribute("data-portal-nav") || "OVERVIEW";
+          switchPortalSection(secKey);
+          showToast("Bo'lim ochildi: " + navEl.textContent.trim());
+          return;
+        }
+        const tierJump = e.target.closest('[data-action="mfg-open-tiers"]');
+        if (tierJump) {
+          switchPortalSection("TIERS");
+          showToast("Narx pog'onalari tahrirlash oynasi ochildi");
+          return;
+        }
+        const openWiz = e.target.closest('[data-action="open-mfg-wizard"]');
+        if (openWiz) {
+          const wiz = document.getElementById("mfg-product-wizard-drawer");
+          if (wiz) wiz.classList.add("active");
+          return;
+        }
+        const closeWiz = e.target.closest('[data-action="close-mfg-wizard"]');
+        if (closeWiz) {
+          const wiz = document.getElementById("mfg-product-wizard-drawer");
+          if (wiz) wiz.classList.remove("active");
+          return;
+        }
+        const nextStepBtn = e.target.closest('[data-action="mfg-wiz-next"]');
+        if (nextStepBtn) {
+          const nextStep = nextStepBtn.getAttribute("data-next-step") || "1";
+          document.querySelectorAll("[data-wizard-step]").forEach((el) => {
+            el.classList.toggle("active", el.getAttribute("data-wizard-step") === nextStep);
+          });
+          document.querySelectorAll("[data-wizard-pill]").forEach((el) => {
+            el.classList.toggle("active", el.getAttribute("data-wizard-pill") === nextStep);
+          });
+          return;
+        }
+        const saveWizBtn = e.target.closest('[data-action="mfg-wiz-save"]');
+        if (saveWizBtn) {
+          const name = (document.getElementById("mfg-wiz-name")?.value || "Yangi tovar").trim();
+          const variant = (document.getElementById("mfg-wiz-variant")?.value || "1 dona").trim();
+          const mxik = (document.getElementById("mfg-wiz-mxik")?.value || "").trim();
+          const baseSom = Number(document.getElementById("mfg-wiz-base-som")?.value || 14000);
+          const tierSom = Number(document.getElementById("mfg-wiz-tier-som")?.value || 12500);
+          if (!/^\\d{17}$/.test(mxik)) {
+            showToast("Xato: 17 xonali soliq kodi aynan 17 ta raqamdan iborat bo'lishi shart!");
+            return;
+          }
+          const table = document.getElementById("mfg-products-table");
+          if (table) {
+            const row = document.createElement("div");
+            row.className = "table-row";
+            row.setAttribute("role", "row");
+            row.innerHTML =
+              '<div role="cell" class="cell-product"><div class="product-avatar">' +
+              escHtml(name.slice(0, 1)) +
+              '</div><div><div class="product-title">' +
+              escHtml(name) +
+              " (" +
+              escHtml(variant) +
+              ')</div><div class="product-meta">Yangi zavod tovari · Minimal: 10 dona</div></div></div>' +
+              '<div role="cell" class="cell-seller"><span class="seller-name">Ombor: 200 dona mavjud</span><span class="status-badge green"><i class="dot green"></i> Tasdiqlangan</span></div>' +
+              '<div role="cell" class="cell-price tabular-nums"><div class="base-price">' +
+              escHtml(formatSom(baseSom * 100)) +
+              '</div><span class="tier-pill tabular-nums">50+ donada: ' +
+              escHtml(formatSom(tierSom * 100)) +
+              '</span></div><div role="cell" class="cell-actions"><button type="button" class="btn-secondary" data-action="drawer" style="min-height:48px">Batafsil</button></div>';
+            table.prepend(row);
+          }
+          const wiz = document.getElementById("mfg-product-wizard-drawer");
+          if (wiz) wiz.classList.remove("active");
+          switchPortalSection("PRODUCTS");
+          showToast(name + " zavod katalogiga qo'shildi!");
+          return;
+        }
+        const confirmOrdBtn = e.target.closest('[data-action="mfg-confirm-order"]');
+        if (confirmOrdBtn) {
+          const subId = confirmOrdBtn.getAttribute("data-suborder-id");
+          confirmOrdBtn.textContent = "Tasdiqlangan ✓";
+          const badge = document.querySelector('[data-order-badge="' + subId + '"]');
+          if (badge) {
+            badge.className = "status-badge green";
+            badge.innerHTML = '<i class="dot green"></i> Tasdiqlandi · EHF tayyor';
+          }
+          showToast("Buyurtma 1 bosishda tasdiqlandi · Didox elektron hisob-faktura yuborildi!");
+          return;
+        }
+        const saveTierBtn = e.target.closest('[data-action="mfg-save-tier"]');
+        if (saveTierBtn) {
+          const offerId = saveTierBtn.getAttribute("data-offer-id");
+          const inp = document.querySelector('[data-tier-input="' + offerId + '"]');
+          const som = Number(inp?.value || 16500);
+          showToast("Ulgurji narx pog'onasi saqlandi: " + formatSom(som * 100));
+          return;
+        }
+        const bidBtn = e.target.closest('[data-action="mfg-submit-bid"]');
+        if (bidBtn) {
+          const tid = bidBtn.getAttribute("data-tender-id");
+          const st = document.getElementById("mfg-tender-status-" + tid);
+          if (st) st.textContent = "Yuborildi: 15 500 so'm";
+          bidBtn.textContent = "Taklif yuborildi ✓";
+          showToast("Yopiq tender taklifi (15 500 so'm) xavfsiz yuborildi!");
+          return;
+        }
+        const recvBatchBtn = e.target.closest('[data-action="mfg-receive-batch"]');
+        if (recvBatchBtn) {
+          const whEl = document.getElementById("mfg-wh-qty-WH-MFG-01");
+          if (whEl) {
+            const cur = parseInt(whEl.textContent || "540", 10) || 540;
+            whEl.textContent = (cur + 200) + " dona";
+          }
+          showToast("WH-MFG-01 omboriga +200 dona yangi partiya kirim qilindi!");
+        }
+      });
+
       // 3. POS Workstation Interactive Tiles, F12 Pay & F4 QR Inbound
       let posTotalTiyin = 18500000;
       document.querySelectorAll('[data-action="pos-tile"]').forEach((tile) => {
@@ -971,11 +383,11 @@ function buildPage(urlObj) {
             div.className = "receipt-line";
             div.innerHTML =
               "<div><strong>" +
-              name +
+              escHtml(name) +
               '</strong><small class="tabular-nums">1 dona × ' +
-              formatSom(price) +
+              escHtml(formatSom(price)) +
               '</small></div><strong class="tabular-nums">' +
-              formatSom(price) +
+              escHtml(formatSom(price)) +
               "</strong>";
             linesEl.appendChild(div);
           }
@@ -1003,17 +415,603 @@ function buildPage(urlObj) {
         }
       });
 
-      // 4. Mobile Buyer "+" & Driver 1-Button Status Cycling
-      let mobileCartTiyin = 82500000;
+      // 4. Mobile App Splash / Loading Page auto-dismiss after 3s, then open Mobile Profile ("PROFIL")
+      const mobileSplashEl = document.getElementById("mobile-splash-loader");
+      if (mobileSplashEl) {
+        const currentUrl = new URL(window.location.href);
+        const keepSplash = currentUrl.searchParams.get("splash") === "1";
+        const hasExplicitSection = Boolean(currentUrl.searchParams.get("section"));
+        if (!keepSplash) {
+          setTimeout(() => {
+            if (!hasExplicitSection && typeof switchMobileTabPanel === "function") {
+              switchMobileTabPanel("PROFIL", true);
+            }
+            mobileSplashEl.classList.add("is-hidden");
+            setTimeout(() => {
+              mobileSplashEl.remove();
+            }, 400);
+          }, 3000);
+        }
+      }
+
+      // 4b. Mobile Buyer "+", Full Interactive Profile Actions, Tiered Cart, Persistence & Driver 1-Button Status Cycling
+      const STORAGE_KEY = "dbazar-mobile-buyer-state-v1";
+      const CATALOG_MAP = ${JSON.stringify(CLIENT_CATALOG_MAP)};
+
+      let mobileState = {
+        fullName: "Azizbek Karimov",
+        phone: "+998904440044",
+        storeName: "Baraka Minimarket #1",
+        address: "Toshkent sh., Chilonzor-9, 14-uy",
+        walletTiyin: 450000000,
+        creditTiyin: 500000000,
+        posCount: 2,
+        telemetryOn: true,
+        twoFaOn: true,
+        payMethod: "WALLET",
+        loggedOut: false,
+        cart: {
+          "11111111-1111-1111-1111-111111111111": 50,
+        },
+        deliveries: [
+          {
+            sellerName: "Roison Foods Factory",
+            subtotalTiyin: 99000000,
+            otpCode: "482910",
+            qrToken: "WB-ROISON202611",
+            statusLabel: "Yo'lda (15 daqiqada yetib keladi)",
+            inbounded: false,
+          },
+        ],
+      };
+
+      try {
+        const savedRaw = localStorage.getItem(STORAGE_KEY);
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && typeof parsed === "object") {
+            mobileState = Object.assign(mobileState, parsed);
+          }
+        }
+      } catch (_e) {}
+
+      function saveMobileState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(mobileState));
+        } catch (_e) {}
+      }
+
+      function computeCartRawTotalTiyin() {
+        let sum = 0;
+        Object.keys(mobileState.cart).forEach((pid) => {
+          const qty = mobileState.cart[pid] || 0;
+          const meta = CATALOG_MAP[pid];
+          if (meta && qty > 0) {
+            const unit = qty >= meta.tierMinQty ? meta.tierPriceTiyin : meta.basePriceTiyin;
+            sum += unit * qty;
+          }
+        });
+        return sum;
+      }
+
+      function computeCartPayableTiyin() {
+        const raw = computeCartRawTotalTiyin();
+        if (mobileState.payMethod === "NASIYA" && mobileState.telemetryOn) {
+          return Math.round(raw * 0.95);
+        }
+        return raw;
+      }
+
+      function syncMobileDom() {
+        const avatarEl = document.getElementById("mobile-profile-avatar");
+        const nameEl = document.getElementById("mobile-profile-fullname");
+        const phoneEl = document.getElementById("mobile-profile-phone");
+        const storeEl = document.getElementById("mobile-profile-store-title");
+        const addrEl = document.getElementById("mobile-row-status-address");
+        const walletEl = document.getElementById("mobile-row-status-wallet");
+        const crEl = document.getElementById("mobile-credit-limit");
+        const discEl = document.getElementById("mobile-credit-discount");
+        const ordCountEl = document.getElementById("mobile-orders-count");
+        const ordOtpEl = document.getElementById("mobile-orders-otp");
+        const rowOtpEl = document.getElementById("mobile-row-status-pod-otp");
+        const rowQrEl = document.getElementById("mobile-row-status-one-click-qr");
+        const posEl = document.getElementById("mobile-row-status-pos-devices");
+        const telEl = document.getElementById("mobile-row-status-telemetry-share");
+        const twoFaEl = document.getElementById("mobile-row-status-security-2fa");
+        const cartTotalEl = document.getElementById("mobile-cart-total");
+        const badgeSavatEl = document.getElementById("mobile-tab-badge-SAVAT");
+        const badgeOrdersEl = document.getElementById("mobile-tab-badge-BUYURTMALAR");
+        const cartListEl = document.getElementById("mobile-cart-items-list");
+        const deliveriesListEl = document.getElementById("mobile-deliveries-list");
+
+        if (avatarEl) {
+          avatarEl.textContent = mobileState.fullName
+            .split(" ")
+            .map((p) => p[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase();
+        }
+        if (nameEl) nameEl.textContent = mobileState.fullName;
+        if (phoneEl) phoneEl.textContent = mobileState.phone;
+        if (storeEl) storeEl.textContent = mobileState.storeName;
+        const glassStoreEl = document.getElementById("glass-market-store-name");
+        const glassWalletEl = document.getElementById("glass-topbar-wallet");
+        const uzumQuickWalletEl = document.getElementById("uzum-quick-wallet");
+        if (glassStoreEl) glassStoreEl.textContent = mobileState.storeName;
+        if (glassWalletEl) glassWalletEl.textContent = formatSom(mobileState.walletTiyin);
+        if (uzumQuickWalletEl) uzumQuickWalletEl.textContent = formatSom(mobileState.walletTiyin);
+        if (addrEl) addrEl.textContent = mobileState.address;
+        if (walletEl) walletEl.textContent = formatSom(mobileState.walletTiyin);
+        if (crEl) crEl.textContent = mobileState.telemetryOn ? formatSom(mobileState.creditTiyin) : "0 so'm";
+        if (discEl) discEl.textContent = mobileState.telemetryOn ? "5% ulgurji chegirma" : "0% chegirma";
+        if (posEl) posEl.textContent = mobileState.posCount + " ta faol";
+        if (telEl) telEl.textContent = mobileState.telemetryOn ? "Yoqilgan (2 ta)" : "O'chirilgan";
+        if (twoFaEl) twoFaEl.textContent = mobileState.twoFaOn ? "Yoqilgan" : "O'chirilgan";
+
+        const latestDel = mobileState.deliveries[0] || { otpCode: "482910", qrToken: "WB-ROISON202611", inbounded: false };
+        if (ordCountEl) ordCountEl.textContent = mobileState.deliveries.length + " ta yo'lda";
+        if (ordOtpEl) ordOtpEl.textContent = "Kod: " + latestDel.otpCode;
+        if (rowOtpEl) rowOtpEl.textContent = latestDel.otpCode;
+        if (rowQrEl) rowQrEl.textContent = latestDel.inbounded ? "Kirim qilindi ✓" : latestDel.qrToken;
+
+        // Also update subview live values
+        const svStore = document.getElementById("subview-store-active");
+        const svCredit = document.getElementById("subview-credit-value");
+        const svWallet = document.getElementById("subview-wallet-value");
+        const svOtp = document.getElementById("subview-otp-value");
+        const svQr = document.getElementById("subview-qr-value");
+        const svPos = document.getElementById("subview-pos-value");
+        const svTel = document.getElementById("subview-telemetry-value");
+        const svAddr = document.getElementById("subview-address-value");
+        const sv2fa = document.getElementById("subview-2fa-value");
+        if (svStore) svStore.textContent = mobileState.storeName;
+        if (svCredit) svCredit.textContent = mobileState.telemetryOn ? formatSom(mobileState.creditTiyin) : "0 so'm";
+        if (svWallet) svWallet.textContent = formatSom(mobileState.walletTiyin);
+        if (svOtp) svOtp.textContent = latestDel.otpCode;
+        if (svQr) svQr.textContent = latestDel.inbounded ? "Kirim qilindi ✓" : latestDel.qrToken;
+        if (svPos) svPos.textContent = mobileState.posCount + " ta faol kassa";
+        if (svTel) svTel.textContent = mobileState.telemetryOn ? "Yoqilgan (2 ta)" : "O'chirilgan";
+        if (svAddr) svAddr.textContent = mobileState.address;
+        if (sv2fa) sv2fa.textContent = mobileState.twoFaOn ? "Yoqilgan" : "O'chirilgan";
+
+        const cartKeys = Object.keys(mobileState.cart).filter((k) => mobileState.cart[k] > 0);
+        if (badgeSavatEl) badgeSavatEl.textContent = String(cartKeys.length);
+        if (badgeOrdersEl) badgeOrdersEl.textContent = String(mobileState.deliveries.length);
+        if (cartTotalEl) cartTotalEl.textContent = formatSom(computeCartPayableTiyin());
+
+        if (cartListEl) {
+          if (cartKeys.length === 0) {
+            cartListEl.innerHTML = "<div class=\\"rn-empty-note\\">Savatda hozircha tovar yo'q. Tovarlar bo'limidan + tugmasini bosing.</div>";
+          } else {
+            cartListEl.innerHTML = cartKeys
+              .map((pid) => {
+                const qty = mobileState.cart[pid];
+                const meta = CATALOG_MAP[pid];
+                if (!meta) return "";
+                const unit = qty >= meta.tierMinQty ? meta.tierPriceTiyin : meta.basePriceTiyin;
+                const lineSum = unit * qty;
+                return (
+                  '<div class="rn-cart-line" data-cart-offer-id="' +
+                  escHtml(pid) +
+                  '"><div class="rn-cart-line-main"><strong>' +
+                  escHtml(meta.name) +
+                  '</strong><small class="tabular-nums">' +
+                  escHtml(qty) +
+                  " birlik × " +
+                  escHtml(formatSom(unit)) +
+                  (qty >= meta.tierMinQty ? " (Ulgurji chegirma)" : " (Asosiy narx)") +
+                  '</small></div><div class="rn-cart-line-controls">' +
+                  '<button type="button" class="btn-secondary rn-qty-btn" data-action="mobile-cart-dec" data-product-id="' +
+                  escHtml(pid) +
+                  '" style="min-height:38px;min-width:38px">-</button>' +
+                  '<span class="rn-qty-value tabular-nums">' +
+                  escHtml(qty) +
+                  "</span>" +
+                  '<button type="button" class="btn-secondary rn-qty-btn" data-action="mobile-cart-inc" data-product-id="' +
+                  escHtml(pid) +
+                  '" style="min-height:38px;min-width:38px">+</button>' +
+                  '<button type="button" class="btn-secondary rn-qty-remove" data-action="mobile-cart-remove" data-product-id="' +
+                  escHtml(pid) +
+                  '" style="min-height:38px;min-width:38px">×</button>' +
+                  '</div><strong class="rn-cart-line-sum tabular-nums">' +
+                  escHtml(formatSom(lineSum)) +
+                  "</strong></div>"
+                );
+              })
+              .join("");
+          }
+        }
+
+        if (deliveriesListEl) {
+          deliveriesListEl.innerHTML = mobileState.deliveries
+            .map(
+              (d) =>
+                '<article class="rn-card bg-white rounded-2xl border border-slate-100 rn-order-card">' +
+                '<div class="rn-order-header"><strong>' +
+                escHtml(d.sellerName) +
+                '</strong><span class="status-badge ' +
+                (d.inbounded ? "green" : "yellow") +
+                '"><i class="dot ' +
+                (d.inbounded ? "green" : "yellow") +
+                '"></i><span class="rn-order-status-text">' +
+                escHtml(d.inbounded ? "Kassaga kirim qilindi ✓" : d.statusLabel) +
+                "</span></span></div>" +
+                '<div class="rn-order-sum tabular-nums">Buyurtma summasi: <strong>' +
+                escHtml(formatSom(d.subtotalTiyin)) +
+                "</strong></div>" +
+                '<div class="rn-order-actions-grid">' +
+                '<button type="button" class="rn-code-pill otp" data-action="mobile-otp-row" style="min-height:48px">' +
+                '<span>Haydovchiga aytiladigan kod</span><strong class="tabular-nums">' +
+                escHtml(d.otpCode) +
+                "</strong></button>" +
+                '<button type="button" class="rn-code-pill qr" data-action="mobile-qr-inbound" style="min-height:48px">' +
+                '<span>1 tugmada kirim (QR)</span><strong class="tabular-nums rn-qr-token-text">' +
+                escHtml(d.inbounded ? "Kirim qilindi ✓" : d.qrToken) +
+                "</strong></button></div></article>"
+            )
+            .join("");
+        }
+        saveMobileState();
+      }
+
+      syncMobileDom();
+
       document.querySelectorAll('[data-action="mobile-add"]').forEach((btn) => {
         btn.addEventListener("click", () => {
-          const price = Number(btn.getAttribute("data-price") || 1650000);
-          mobileCartTiyin += price * 10;
-          const el = document.getElementById("mobile-cart-total");
-          if (el) el.textContent = formatSom(mobileCartTiyin);
-          showToast("Savatga +10 dona qo'shildi");
+          const pid = btn.getAttribute("data-product-id") || "11111111-1111-1111-1111-111111111111";
+          const meta = CATALOG_MAP[pid];
+          const step = meta ? meta.stepQty : 10;
+          mobileState.cart[pid] = (mobileState.cart[pid] || 0) + step;
+          const newQty = mobileState.cart[pid];
+          const unit = meta && newQty >= meta.tierMinQty ? meta.tierPriceTiyin : meta ? meta.basePriceTiyin : 1800000;
+          syncMobileDom();
+          showToast(
+            (meta ? meta.name : "Tovar") +
+              " savatga qo'shildi (" +
+              newQty +
+              " birlik · " +
+              formatSom(unit) +
+              "/birlik)"
+          );
         });
       });
+
+      const cartListContainer = document.getElementById("mobile-cart-items-list");
+      if (cartListContainer) {
+        cartListContainer.addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-action]");
+          if (!btn) return;
+          const act = btn.getAttribute("data-action");
+          const pid = btn.getAttribute("data-product-id");
+          if (!pid || !CATALOG_MAP[pid]) return;
+          const step = CATALOG_MAP[pid].stepQty;
+          if (act === "mobile-cart-inc") {
+            mobileState.cart[pid] = (mobileState.cart[pid] || 0) + step;
+          } else if (act === "mobile-cart-dec") {
+            const next = (mobileState.cart[pid] || 0) - step;
+            if (next <= 0) delete mobileState.cart[pid];
+            else mobileState.cart[pid] = next;
+          } else if (act === "mobile-cart-remove") {
+            delete mobileState.cart[pid];
+          }
+          syncMobileDom();
+        });
+      }
+
+      const mobileClearCartBtn = document.querySelector('[data-action="mobile-cart-clear"]');
+      if (mobileClearCartBtn) {
+        mobileClearCartBtn.addEventListener("click", () => {
+          mobileState.cart = {};
+          syncMobileDom();
+          showToast("Savat tozalandi");
+        });
+      }
+
+      document.querySelectorAll('[data-action="mobile-pay-method"]').forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll('[data-action="mobile-pay-method"]').forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          mobileState.payMethod = btn.getAttribute("data-method") || "WALLET";
+          syncMobileDom();
+          showToast(
+            mobileState.payMethod === "NASIYA"
+              ? "Nasiya limiti tanlandi (5% ulgurji chegirma qo'llandi!)"
+              : "Asosiy hamyon tanlandi"
+          );
+        });
+      });
+
+      let activeCategoryFilter = "Barchasi";
+      function filterMobileCatalogDom() {
+        const q = (document.getElementById("mobile-catalog-search")?.value || "").trim().toLowerCase();
+        document.querySelectorAll(".rn-catalog-item").forEach((card) => {
+          const name = card.getAttribute("data-product-name") || "";
+          const cat = card.getAttribute("data-product-category") || "";
+          const catOk = activeCategoryFilter === "Barchasi" || cat === activeCategoryFilter;
+          const qOk = !q || name.includes(q);
+          card.style.display = catOk && qOk ? "flex" : "none";
+        });
+      }
+
+      const catalogSearchInput = document.getElementById("mobile-catalog-search");
+      if (catalogSearchInput) {
+        catalogSearchInput.addEventListener("input", filterMobileCatalogDom);
+      }
+
+      document.querySelectorAll('[data-action="mobile-filter-category"]').forEach((pill) => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll('[data-action="mobile-filter-category"]').forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          activeCategoryFilter = pill.getAttribute("data-category") || "Barchasi";
+          filterMobileCatalogDom();
+        });
+      });
+
+      const mobileEditUserBtn = document.querySelector('[data-action="mobile-edit-user"]');
+      if (mobileEditUserBtn) {
+        mobileEditUserBtn.addEventListener("click", () => {
+          mobileState.fullName =
+            mobileState.fullName === "Azizbek Karimov" ? "Azizbek Karimov (Rahbar)" : "Azizbek Karimov";
+          mobileState.phone =
+            mobileState.phone === "+998904440044" ? "+998907774400" : "+998904440044";
+          syncMobileDom();
+          showToast("Shaxsiy ma'lumotlar yangilandi: " + mobileState.fullName + " (" + mobileState.phone + ")");
+        });
+      }
+
+      const mobileTopupBtn = document.querySelector('[data-action="mobile-topup"]');
+      if (mobileTopupBtn) {
+        mobileTopupBtn.addEventListener("click", () => {
+          mobileState.walletTiyin += 100000000;
+          syncMobileDom();
+          showToast("Asosiy hamyon Payme orqali +1 000 000 so'mga to'ldirildi!");
+        });
+      }
+
+      const mobileCreditBtn = document.querySelector('[data-action="mobile-evaluate-credit"]');
+      if (mobileCreditBtn) {
+        mobileCreditBtn.addEventListener("click", () => {
+          if (mobileState.telemetryOn) {
+            mobileState.creditTiyin += 50000000;
+            syncMobileDom();
+            showToast("Nasiya limiti kassa aylanmasi asosida oshirildi: " + formatSom(mobileState.creditTiyin));
+          } else {
+            showToast("Nasiya olish uchun ta'minotchilarga qoldiqni ko'rsatishni yoqing");
+          }
+        });
+      }
+
+      const mobileOrdersBtn = document.querySelector('[data-action="mobile-active-orders"]');
+      if (mobileOrdersBtn) {
+        mobileOrdersBtn.addEventListener("click", () => {
+          switchMobileTabPanel("BUYURTMALAR");
+          showToast("Faol buyurtmalar bo'limiga o'tildi (" + mobileState.deliveries.length + " ta yo'lda)");
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        const otpBtn = e.target.closest('[data-action="mobile-otp-row"]');
+        if (otpBtn) {
+          const code = mobileState.deliveries[0]?.otpCode || "482910";
+          showToast("Haydovchiga aytiladigan 6 xonali tasdiqlash kodi nusxalandi: " + code);
+          return;
+        }
+        const qrBtn = e.target.closest('[data-action="mobile-qr-inbound"]');
+        if (qrBtn) {
+          mobileState.deliveries.forEach((d) => {
+            d.inbounded = true;
+          });
+          syncMobileDom();
+          showToast("Yuk xati 1 tugmada kassaga avtomatik kirim qilindi!");
+        }
+      });
+
+      const mobileAddPosBtn = document.querySelector('[data-action="mobile-add-pos"]');
+      if (mobileAddPosBtn) {
+        mobileAddPosBtn.addEventListener("click", () => {
+          mobileState.posCount += 1;
+          syncMobileDom();
+          showToast("Yangi kassa apparati (TERM-BARAKA-0" + mobileState.posCount + ") muvaffaqiyatli bog'landi!");
+        });
+      }
+
+      const mobileToggleTelemetryBtn = document.querySelector('[data-action="mobile-toggle-telemetry"]');
+      if (mobileToggleTelemetryBtn) {
+        mobileToggleTelemetryBtn.addEventListener("click", () => {
+          mobileState.telemetryOn = !mobileState.telemetryOn;
+          syncMobileDom();
+          showToast(
+            mobileState.telemetryOn
+              ? "Qoldiqni ko'rsatish yoqildi: 5% chegirma va Nasiya limiti faollashdi!"
+              : "Qoldiqni ko'rsatish o'chirildi"
+          );
+        });
+      }
+
+      const mobileEditAddrBtn = document.querySelector('[data-action="mobile-edit-address"]');
+      if (mobileEditAddrBtn) {
+        mobileEditAddrBtn.addEventListener("click", () => {
+          mobileState.address = mobileState.address.includes("Chilonzor")
+            ? "Toshkent sh., Yunusobod-11, 8-uy"
+            : "Toshkent sh., Chilonzor-9, 14-uy";
+          syncMobileDom();
+          showToast("Yetkazib berish manzili yangilandi: " + mobileState.address);
+        });
+      }
+
+      const mobileToggle2faBtn = document.querySelector('[data-action="mobile-toggle-2fa"]');
+      if (mobileToggle2faBtn) {
+        mobileToggle2faBtn.addEventListener("click", () => {
+          mobileState.twoFaOn = !mobileState.twoFaOn;
+          syncMobileDom();
+          showToast(mobileState.twoFaOn ? "Ikki bosqichli himoya va PIN yoqildi" : "Ikki bosqichli himoya o'chirildi");
+        });
+      }
+
+      const mobileSupportBtn = document.querySelector('[data-action="mobile-support"]');
+      if (mobileSupportBtn) {
+        mobileSupportBtn.addEventListener("click", () => {
+          showToast("24/7 Qo'llab-quvvatlash: +998 71 200-00-00 · Murojaat #SUP-101 qabul qilindi!");
+        });
+      }
+
+      const mobileSafePayBtn = document.querySelector('[data-action="mobile-safe-pay"]');
+      if (mobileSafePayBtn) {
+        mobileSafePayBtn.addEventListener("click", () => {
+          const paid = computeCartPayableTiyin();
+          if (paid <= 0) {
+            showToast("Savat bo'sh — avval 'Tovarlar' bo'limidan '+' tugmasi bilan tovar qo'shing");
+            return;
+          }
+          if (mobileState.payMethod === "NASIYA") {
+            if (!mobileState.telemetryOn || mobileState.creditTiyin < paid) {
+              showToast("Nasiya limitida yetarli mablag' yo'q");
+              return;
+            }
+            mobileState.creditTiyin -= paid;
+          } else {
+            if (mobileState.walletTiyin < paid) {
+              showToast("Asosiy hamyonda yetarli mablag' yo'q — '+ To'ldirish' ni bosing");
+              return;
+            }
+            mobileState.walletTiyin -= paid;
+          }
+          const newOtp = secureSixDigitOtp();
+          const newQr = "WB-" + secureSixDigitOtp() + "QR";
+          mobileState.deliveries.unshift({
+            sellerName: "Roison Foods Factory",
+            subtotalTiyin: paid,
+            otpCode: newOtp,
+            qrToken: newQr,
+            statusLabel:
+              mobileState.payMethod === "NASIYA"
+                ? "Nasiya (5% chegirma) · Yo'lga tayyor"
+                : "Xavfsiz to'lovda band · Yo'lga tayyor",
+            inbounded: false,
+          });
+          mobileState.cart = {};
+          syncMobileDom();
+          switchMobileTabPanel("BUYURTMALAR");
+          showToast(
+            "Xavfsiz to'lov rasmiylashtirildi (" +
+              formatSom(paid) +
+              " · Qabul kodi: " +
+              newOtp +
+              ")"
+          );
+        });
+      }
+
+      const mobileSwitchStoreBtn = document.querySelector('[data-action="mobile-switch-store"]');
+      if (mobileSwitchStoreBtn) {
+        mobileSwitchStoreBtn.addEventListener("click", () => {
+          const isFirst = mobileState.storeName.includes("#1");
+          mobileState.storeName = isFirst ? "Baraka Minimarket #2 (Yunusobod)" : "Baraka Minimarket #1";
+          mobileState.address = isFirst
+            ? "Toshkent sh., Yunusobod-11, 8-uy"
+            : "Toshkent sh., Chilonzor-9, 14-uy";
+          syncMobileDom();
+          showToast("Faol savdo nuqtasi almashtirildi: " + mobileState.storeName);
+        });
+      }
+
+      function openProfileSubScreen(sectionId) {
+        switchMobileTabPanel("PROFIL", false);
+        const overviewEl = document.getElementById("mobile-profile-overview");
+        if (overviewEl) overviewEl.classList.add("hidden");
+        document.querySelectorAll("[data-profile-subview]").forEach((sv) => {
+          sv.classList.toggle("active", sv.getAttribute("data-profile-subview") === sectionId);
+        });
+        const scrollEl = document.querySelector(".rn-scroll-view");
+        if (scrollEl) scrollEl.scrollTop = 0;
+        const url = new URL(window.location.href);
+        url.searchParams.set("tab", "PROFIL");
+        url.searchParams.set("section", sectionId);
+        window.history.replaceState({}, "", url.toString());
+      }
+
+      function closeProfileSubScreen() {
+        document.querySelectorAll("[data-profile-subview]").forEach((sv) => sv.classList.remove("active"));
+        const overviewEl = document.getElementById("mobile-profile-overview");
+        if (overviewEl) overviewEl.classList.remove("hidden");
+        const scrollEl = document.querySelector(".rn-scroll-view");
+        if (scrollEl) scrollEl.scrollTop = 0;
+        const url = new URL(window.location.href);
+        url.searchParams.delete("section");
+        window.history.replaceState({}, "", url.toString());
+      }
+
+      function switchMobileTabPanel(tabKey, resetSubScreen = true) {
+        if (resetSubScreen) {
+          closeProfileSubScreen();
+        }
+        document.querySelectorAll("[data-mobile-tab]").forEach((b) => {
+          const match = b.getAttribute("data-mobile-tab") === tabKey;
+          b.classList.toggle("active", match);
+          b.setAttribute("aria-selected", match ? "true" : "false");
+        });
+        document.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+          const isMatch = panel.getAttribute("data-tab-panel") === tabKey;
+          panel.classList.toggle("active", isMatch);
+          panel.setAttribute("data-panel-active", isMatch ? "true" : "false");
+        });
+        document.querySelectorAll("[data-only-tab]").forEach((el) => {
+          el.classList.toggle("active", el.getAttribute("data-only-tab") === tabKey);
+        });
+        const safeArea = document.querySelector('[data-rn-component="SafeAreaView"]');
+        if (safeArea) safeArea.setAttribute("data-active-tab", tabKey);
+        const scrollEl = document.querySelector(".rn-scroll-view");
+        if (scrollEl) scrollEl.scrollTop = 0;
+        const url = new URL(window.location.href);
+        url.searchParams.set("tab", tabKey);
+        if (resetSubScreen) url.searchParams.delete("section");
+        window.history.replaceState({}, "", url.toString());
+      }
+
+      document.addEventListener("click", (e) => {
+        const tabBtn = e.target.closest("[data-mobile-tab]");
+        if (tabBtn) {
+          e.preventDefault();
+          const tabKey = tabBtn.getAttribute("data-mobile-tab") || "PROFIL";
+          switchMobileTabPanel(tabKey, true);
+          showToast("Bo'lim ochildi: " + tabBtn.textContent.trim());
+          return;
+        }
+        const sectionTrigger = e.target.closest("[data-open-section]");
+        if (sectionTrigger) {
+          e.preventDefault();
+          const secId = sectionTrigger.getAttribute("data-open-section");
+          if (secId) {
+            openProfileSubScreen(secId);
+            const title =
+              sectionTrigger.querySelector(".rn-row-label, .rn-compact-label, strong")?.textContent || secId;
+            showToast(title + " bo'limiga o'tildi");
+          }
+          return;
+        }
+        const backBtn = e.target.closest('[data-action="mobile-profile-back"]');
+        if (backBtn) {
+          e.preventDefault();
+          closeProfileSubScreen();
+          showToast("Profil asosiy oynasiga qaytildi");
+        }
+      });
+
+      const mobileLogoutBtn = document.querySelector('[data-action="mobile-logout"]');
+      if (mobileLogoutBtn) {
+        mobileLogoutBtn.addEventListener("click", () => {
+          mobileState.loggedOut = !mobileState.loggedOut;
+          saveMobileState();
+          const lbl = document.getElementById("mobile-logout-label");
+          if (lbl) lbl.textContent = mobileState.loggedOut ? "Qayta kirish (Azizbek Karimov)" : "Hisobdan chiqish";
+          showToast(
+            mobileState.loggedOut
+              ? "Hisobdan xavfsiz chiqildi (DBazar v1.0.0)"
+              : "Azizbek Karimov sifatida tizimga qayta kirildi!"
+          );
+        });
+      }
 
       const driverSteps = ["Ombordan oldim", "Yo'lga chiqdim", "Topshirdim", "Yetkazildi ✓ (To'lov o'tkazildi)"];
       let driverStepIdx = 0;
@@ -1033,6 +1031,21 @@ function buildPage(urlObj) {
 
 const server = http.createServer((req, res) => {
   const urlObj = new URL(req.url || "/", `http://127.0.0.1:${port}`);
+  if (urlObj.pathname === "/favicon.svg" || urlObj.pathname === "/assets/dbazar-mark.svg") {
+    res.writeHead(200, { "Content-Type": "image/svg+xml; charset=utf-8" });
+    res.end(DBAZAR_LOGO_MARK_SVG);
+    return;
+  }
+  if (urlObj.pathname === "/assets/preview.css") {
+    res.writeHead(200, { "Content-Type": "text/css; charset=utf-8" });
+    res.end(previewCss);
+    return;
+  }
+  if (urlObj.pathname === "/assets/dbazar-logo.svg") {
+    res.writeHead(200, { "Content-Type": "image/svg+xml; charset=utf-8" });
+    res.end(DBAZAR_LOGO_FULL_SVG);
+    return;
+  }
   if (urlObj.pathname.startsWith("/api/v1/") || urlObj.pathname === "/healthz/") {
     const proxyReq = http.request(
       {
@@ -1058,6 +1071,6 @@ const server = http.createServer((req, res) => {
   res.end(buildPage(urlObj));
 });
 
-server.listen(port, "0.0.0.0", () => {
-  console.log(`DBazar Frontend Preview Server running at http://127.0.0.1:${port}`);
+server.listen(port, host, () => {
+  console.log(`DBazar Frontend Preview Server running at http://${host}:${port}`);
 });

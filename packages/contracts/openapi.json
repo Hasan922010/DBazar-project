@@ -294,6 +294,215 @@
         ]
       }
     },
+    "/api/v1/iam/buyer-profile": {
+      "get": {
+        "operationId": "getMobileBuyerProfile",
+        "summary": "Mobil Xaridor Profili: Hamyon, Nasiya limiti, 3-5% chegirma, Kassa ruxsatlari va 6 xonali yuk qabul kodlari (OTP)",
+        "tags": [
+          "IAM & Mobile Buyer Profile"
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileBuyerProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "updateMobileBuyerProfile",
+        "summary": "Mobil Xaridor Profili sozlamalarini (ism-familiya, telefon, do'kon nomi, manzil, 2FA, qoldiq ulashish) yangilash",
+        "tags": [
+          "IAM & Mobile Buyer Profile"
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileBuyerProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMobileBuyerProfileRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/iam/manufacturer-dashboard": {
+      "get": {
+        "operationId": "getManufacturerDashboard",
+        "summary": "Ishlab chiqaruvchi kabineti: Zavod omborlari, SELLER_PAYOUT balansi, kelgan buyurtmalar, VMI va AI talab prognozi",
+        "tags": [
+          "IAM & Manufacturer Cabinet"
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManufacturerDashboardResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/catalog/products": {
       "post": {
         "operationId": "createCatalogProductVariant",
@@ -1614,6 +1823,81 @@
         ]
       }
     },
+    "/api/v1/orders/sub-orders/{sub_order_id}/confirm": {
+      "post": {
+        "operationId": "confirmSellerSubOrder",
+        "summary": "Ishlab chiqaruvchi/sotuvchi tomonidan kelgan buyurtmani 1 bosishda tasdiqlash (CONFIRMED)",
+        "tags": [
+          "Orders"
+        ],
+        "parameters": [
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sub_order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubOrderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSchema"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/billing/wallet/topup": {
       "post": {
         "operationId": "topupBuyerWallet",
@@ -2883,6 +3167,564 @@
           "pkcs7_signature"
         ],
         "title": "KybVerifyRequest",
+        "type": "object"
+      },
+      "BuyerActiveDeliveryItemSchema": {
+        "properties": {
+          "sub_order_id": {
+            "format": "uuid",
+            "title": "Sub Order Id",
+            "type": "string"
+          },
+          "shipment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Shipment Id"
+          },
+          "seller_name": {
+            "title": "Seller Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subtotal_amount_tiyin": {
+            "title": "Subtotal Amount Tiyin",
+            "type": "integer"
+          },
+          "waybill_qr_token": {
+            "title": "Waybill Qr Token",
+            "type": "string"
+          },
+          "pod_otp_code": {
+            "title": "Pod Otp Code",
+            "type": "string"
+          },
+          "is_pos_inbounded": {
+            "title": "Is Pos Inbounded",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sub_order_id",
+          "seller_name",
+          "status",
+          "subtotal_amount_tiyin",
+          "waybill_qr_token",
+          "pod_otp_code",
+          "is_pos_inbounded"
+        ],
+        "title": "BuyerActiveDeliveryItemSchema",
+        "type": "object"
+      },
+      "BuyerPosStoreItemSchema": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "terminal_id": {
+            "title": "Terminal Id",
+            "type": "string"
+          },
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "last_hlc_timestamp": {
+            "title": "Last Hlc Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "terminal_id",
+          "address",
+          "is_active",
+          "last_hlc_timestamp"
+        ],
+        "title": "BuyerPosStoreItemSchema",
+        "type": "object"
+      },
+      "BuyerTelemetryPermissionItemSchema": {
+        "properties": {
+          "viewer_org_id": {
+            "format": "uuid",
+            "title": "Viewer Org Id",
+            "type": "string"
+          },
+          "viewer_org_name": {
+            "title": "Viewer Org Name",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "viewer_org_id",
+          "viewer_org_name",
+          "is_active"
+        ],
+        "title": "BuyerTelemetryPermissionItemSchema",
+        "type": "object"
+      },
+      "MobileBuyerProfileResponse": {
+        "properties": {
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "phone": {
+            "title": "Phone",
+            "type": "string"
+          },
+          "is_2fa_enabled": {
+            "title": "Is 2Fa Enabled",
+            "type": "boolean"
+          },
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "store_name": {
+            "title": "Store Name",
+            "type": "string"
+          },
+          "legal_name": {
+            "title": "Legal Name",
+            "type": "string"
+          },
+          "stir_inn": {
+            "title": "Stir Inn",
+            "type": "string"
+          },
+          "kyb_status": {
+            "title": "Kyb Status",
+            "type": "string"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "delivery_address": {
+            "title": "Delivery Address",
+            "type": "string"
+          },
+          "wallet_balance_tiyin": {
+            "title": "Wallet Balance Tiyin",
+            "type": "integer"
+          },
+          "credit_limit_tiyin": {
+            "title": "Credit Limit Tiyin",
+            "type": "integer"
+          },
+          "discount_tier_bps": {
+            "title": "Discount Tier Bps",
+            "type": "integer"
+          },
+          "active_safe_payment_tiyin": {
+            "title": "Active Safe Payment Tiyin",
+            "type": "integer"
+          },
+          "total_orders_count": {
+            "title": "Total Orders Count",
+            "type": "integer"
+          },
+          "pos_stores_count": {
+            "title": "Pos Stores Count",
+            "type": "integer"
+          },
+          "telemetry_permissions_count": {
+            "title": "Telemetry Permissions Count",
+            "type": "integer"
+          },
+          "telemetry_sharing_enabled": {
+            "title": "Telemetry Sharing Enabled",
+            "type": "boolean"
+          },
+          "active_pos_store_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Active Pos Store Id"
+          },
+          "pos_stores": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BuyerPosStoreItemSchema"
+            },
+            "title": "Pos Stores",
+            "type": "array"
+          },
+          "telemetry_permissions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BuyerTelemetryPermissionItemSchema"
+            },
+            "title": "Telemetry Permissions",
+            "type": "array"
+          },
+          "active_deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/BuyerActiveDeliveryItemSchema"
+            },
+            "title": "Active Deliveries",
+            "type": "array"
+          },
+          "app_version": {
+            "default": "DBazar v1.0.0",
+            "title": "App Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "username",
+          "full_name",
+          "phone",
+          "is_2fa_enabled",
+          "organization_id",
+          "store_name",
+          "legal_name",
+          "stir_inn",
+          "kyb_status",
+          "region",
+          "delivery_address",
+          "wallet_balance_tiyin",
+          "credit_limit_tiyin",
+          "discount_tier_bps",
+          "active_safe_payment_tiyin",
+          "total_orders_count",
+          "pos_stores_count",
+          "telemetry_permissions_count",
+          "telemetry_sharing_enabled",
+          "active_deliveries"
+        ],
+        "title": "MobileBuyerProfileResponse",
+        "type": "object"
+      },
+      "UpdateMobileBuyerProfileRequest": {
+        "properties": {
+          "full_name": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Full Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "minLength": 9,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Phone"
+          },
+          "store_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Store Name"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Region"
+          },
+          "delivery_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Delivery Address"
+          },
+          "is_2fa_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Is 2Fa Enabled"
+          },
+          "telemetry_sharing_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Telemetry Sharing Enabled"
+          }
+        },
+        "title": "UpdateMobileBuyerProfileRequest",
+        "type": "object"
+      },
+      "ManufacturerIncomingSubOrderSchema": {
+        "properties": {
+          "sub_order_id": {
+            "format": "uuid",
+            "title": "Sub Order Id",
+            "type": "string"
+          },
+          "buyer_org_name": {
+            "title": "Buyer Org Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subtotal_amount_tiyin": {
+            "title": "Subtotal Amount Tiyin",
+            "type": "integer"
+          },
+          "waybill_qr_token": {
+            "title": "Waybill Qr Token",
+            "type": "string"
+          },
+          "items_count": {
+            "title": "Items Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sub_order_id",
+          "buyer_org_name",
+          "status",
+          "subtotal_amount_tiyin",
+          "waybill_qr_token",
+          "items_count"
+        ],
+        "title": "ManufacturerIncomingSubOrderSchema",
+        "type": "object"
+      },
+      "ManufacturerWarehouseSummarySchema": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "total_available_qty": {
+            "title": "Total Available Qty",
+            "type": "integer"
+          },
+          "total_reserved_qty": {
+            "title": "Total Reserved Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "region",
+          "total_available_qty",
+          "total_reserved_qty"
+        ],
+        "title": "ManufacturerWarehouseSummarySchema",
+        "type": "object"
+      },
+      "ManufacturerDashboardResponse": {
+        "properties": {
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "factory_name": {
+            "title": "Factory Name",
+            "type": "string"
+          },
+          "legal_name": {
+            "title": "Legal Name",
+            "type": "string"
+          },
+          "stir_inn": {
+            "title": "Stir Inn",
+            "type": "string"
+          },
+          "kyb_status": {
+            "title": "Kyb Status",
+            "type": "string"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "seller_payout_balance_tiyin": {
+            "title": "Seller Payout Balance Tiyin",
+            "type": "integer"
+          },
+          "active_escrow_pending_tiyin": {
+            "title": "Active Escrow Pending Tiyin",
+            "type": "integer"
+          },
+          "active_products_count": {
+            "title": "Active Products Count",
+            "type": "integer"
+          },
+          "active_offers_count": {
+            "title": "Active Offers Count",
+            "type": "integer"
+          },
+          "total_factory_stock_qty": {
+            "title": "Total Factory Stock Qty",
+            "type": "integer"
+          },
+          "pending_sub_orders_count": {
+            "title": "Pending Sub Orders Count",
+            "type": "integer"
+          },
+          "connected_dealers_count": {
+            "title": "Connected Dealers Count",
+            "type": "integer"
+          },
+          "total_store_stock_qty": {
+            "title": "Total Store Stock Qty",
+            "type": "integer"
+          },
+          "total_store_sold_qty": {
+            "title": "Total Store Sold Qty",
+            "type": "integer"
+          },
+          "low_stock_alert_count": {
+            "title": "Low Stock Alert Count",
+            "type": "integer"
+          },
+          "forecast_next_30d_total_qty": {
+            "title": "Forecast Next 30D Total Qty",
+            "type": "integer"
+          },
+          "warehouses": {
+            "items": {
+              "$ref": "#/components/schemas/ManufacturerWarehouseSummarySchema"
+            },
+            "title": "Warehouses",
+            "type": "array"
+          },
+          "incoming_sub_orders": {
+            "items": {
+              "$ref": "#/components/schemas/ManufacturerIncomingSubOrderSchema"
+            },
+            "title": "Incoming Sub Orders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "organization_id",
+          "factory_name",
+          "legal_name",
+          "stir_inn",
+          "kyb_status",
+          "region",
+          "seller_payout_balance_tiyin",
+          "active_escrow_pending_tiyin",
+          "active_products_count",
+          "active_offers_count",
+          "total_factory_stock_qty",
+          "pending_sub_orders_count",
+          "connected_dealers_count",
+          "total_store_stock_qty",
+          "total_store_sold_qty",
+          "low_stock_alert_count",
+          "forecast_next_30d_total_qty",
+          "warehouses",
+          "incoming_sub_orders"
+        ],
+        "title": "ManufacturerDashboardResponse",
         "type": "object"
       },
       "CreateProductVariantRequest": {
